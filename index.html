@@ -933,6 +933,9 @@ function renderPanel() {
     h = `${g.example ? '<div class="note">Guida d\'esempio: puoi eliminarla in fondo alla pagina.</div>' : ''}
       ${g.source === 'web' ? '<div class="note">Questa guida è stata creata da Claude cercando sul web: controlla i dettagli importanti nella guida originale.</div>' : ''}
       ${g.source === 'text' ? '<div class="note">Guida letta dal testo copiato: il grado dei trofei (oro, argento, bronzo) l\'ha indicato Claude e potrebbe non essere esatto.</div>' : ''}
+      ${g.source === 'auto' ? '<div class="note">Guida preparata dall\'app e tradotta in automatico dal traduttore del browser: i nomi dei trofei restano in inglese. Controlla i dettagli importanti nella guida originale.</div>' : ''}
+      ${g.source === 'auto-en' ? '<div class="note">Il browser con cui l\'hai importata non aveva il traduttore automatico, quindi i consigli sono in inglese. Per averli in italiano reimportala da Google Chrome o Microsoft Edge.</div>' : ''}
+      ${g.source === 'auto-text' ? '<div class="note">Guida letta dal testo copiato: i gradi dei trofei non si vedono e sono segnati come bronzo. Copiala dal computer per avere i gradi giusti.</div>' : ''}
       ${g.intro ? `<p class="intro">${nl(g.intro)}</p>` : ''}
       <div class="two sec">
         <div><h3>Da fare prima di tutto</h3><p class="lead">In quest'ordine, prima di andare avanti nel gioco.</p>
@@ -968,7 +971,7 @@ function renderTList() {
     return true;
   });
   const base = g.source === 'web' ? '' : safeUrl(g.url);
-  const anchor = id => g.source === 'text' ? base : base + '#' + encodeURIComponent(id);
+  const anchor = id => /text$/.test(g.source || '') ? base : base + '#' + encodeURIComponent(id);
   $('#tlist').innerHTML = list.length ? list.map(t => {
     const open = U.open.has(t.id);
     const tags = [...(fs.has(t.id) ? ['<span class="tag first">Da fare prima</span>'] : []), ...(t.tags || []).map(k => `<span class="tag ${esc(k)}">${esc(TG[k] || k)}</span>`)].join('');
@@ -1162,8 +1165,8 @@ function renderImport() {
   const cnt = P ? GR.map(g => [g, P.trophies.filter(t => t.grade === g).length]).filter(x => x[1]) : [];
   const ready = IMP.mode === 'paste' ? !!(P && P.trophies.length) : !!info;
   const search = info ? (info.byName ? 'https://psnprofiles.com/search/guides?q=' + encodeURIComponent(info.game) : safeUrl(info.url)) : '';
-  $('#s-importa').innerHTML = `<div class="ph"><div><h2>Importa una guida</h2><p>Scrivi il nome del gioco o incolla il link di una guida PSNProfiles: l'app la riassume in italiano con Claude e la salva tra le tue guide.</p></div></div>
-    ${S.smReady && !S.sample ? (S.inClaude ? '<div class="note err"><b>Per tradurre devi accedere a Claude.</b> La traduzione la fa Claude con il tuo account, non con quello di chi ti ha mandato il link. Premi «Accedi» in alto a destra, entra o crea un account, poi riapri questo link e torna qui.</div>' : '<div class="note err"><b>Su questo sito la traduzione non c\'è.</b> Le guide le traduce Claude, e funziona solo quando apri Platini dentro Claude. Qui puoi usare tutto il resto: platini, icone, account PSN e giochi oltre il 50%.</div>') : ''}
+  $('#s-importa').innerHTML = `<div class="ph"><div><h2>Importa una guida</h2><p>Scrivi il nome del gioco o incolla il link di una guida PSNProfiles: ${S.sample || !S.smReady ? "l'app la riassume in italiano con Claude" : "l'app la prepara da sola, la traduce in italiano"} e la salva tra le tue guide.</p></div></div>
+    ${S.smReady && !S.sample ? (S.tr && S.tr !== 'unavailable' ? '<div class="note">La guida la prepara l\'app da sola, gratis: legge trofei, missabili e fasi dalla pagina di PSNProfiles e li traduce in italiano con il traduttore del browser.</div>' : S.inClaude ? '<div class="note err"><b>Per tradurre devi accedere a Claude.</b> La traduzione la fa Claude con il tuo account, non con quello di chi ti ha mandato il link. Premi «Accedi» in alto a destra, entra o crea un account, poi riapri questo link e torna qui. Senza accesso puoi salvare la guida lo stesso, ma i consigli restano in inglese.</div>' : '<div class="note err"><b>Questo browser non ha il traduttore automatico.</b> Puoi salvare la guida lo stesso, ma i consigli restano in inglese. Per averli in italiano apri il sito con Google Chrome o Microsoft Edge aggiornati, sul computer o su Android.</div>') : ''}
     <div class="steps3">
       <div class="card st"><h3><span class="n">1</span>Gioco o link della guida</h3>
         <input type="text" id="iurl" placeholder="Es. Elden Ring, oppure https://psnprofiles.com/guide/..." value="${esc(IMP.url)}" ${running ? 'disabled' : ''} autocomplete="off" aria-label="Nome del gioco o link della guida PSNProfiles">
@@ -1177,21 +1180,21 @@ function renderImport() {
         ${IMP.mode === 'paste' ? `<p class="small" style="margin:0">PSNProfiles non permette alle app di leggere le sue pagine da sole, quindi la copi tu dal browser: l'app usa esattamente quella guida.</p>
           <ol class="how"><li>${search ? `<a class="link" href="${esc(search)}" target="_blank" rel="noopener">${info && info.byName ? 'Cerca la guida su PSNProfiles' : 'Apri la guida'} ${ico('ext', 15)}</a>` : 'Apri la guida'}${info && info.byName ? ' e apri quella del tuo gioco' : ' nel browser'}.</li><li>Clicca su una parte vuota della pagina, premi <b>Ctrl+A</b> e poi <b>Ctrl+C</b>.</li><li>Torna qui, clicca nel riquadro e premi <b>Ctrl+V</b>.</li></ol>
           <textarea class="paste" id="ipaste" placeholder="Clicca qui e premi Ctrl+V" ${running || !info ? 'disabled' : ''} aria-label="Incolla qui la pagina della guida"></textarea>
-          ${P ? `<div class="found"><span class="badge ok">${ico('check', 14)} Guida letta</span><b>${esc(P.game || info.game)}</b><span class="small">${P.trophies.length} trofei</span>${cnt.map(([g, n]) => `<span class="pg">${cup(g, 16)}${n}</span>`).join('')}<span class="badge red">${P.trophies.filter(t => t.tags.includes('missabile')).length} missabili</span>${P.plain ? '<span class="small">letta dal testo: il grado dei trofei lo indica Claude</span>' : `<span class="small">${P.roadmap.length} fasi</span>`}</div>` : ''}`
+          ${P ? `<div class="found"><span class="badge ok">${ico('check', 14)} Guida letta</span><b>${esc(P.game || info.game)}</b><span class="small">${P.trophies.length} trofei</span>${cnt.map(([g, n]) => `<span class="pg">${cup(g, 16)}${n}</span>`).join('')}<span class="badge red">${P.trophies.filter(t => t.tags.includes('missabile')).length} missabili</span>${P.plain ? `<span class="small">${S.sample ? 'letta dal testo: il grado dei trofei lo indica Claude' : 'letta dal testo: i gradi dei trofei non si vedono, meglio copiarla dal computer'}</span>` : `<span class="small">${P.roadmap.length} fasi</span>`}</div>` : ''}`
         : `<p class="small" style="margin:0">Non devi copiare niente: Claude cerca sul web la guida e le informazioni sui trofei del gioco e prepara tutto da solo. È meno precisa della guida originale: controlla i missabili importanti.</p>`}
         ${IMP.msg ? `<div class="note err" style="margin:0">${esc(IMP.msg)}</div>` : ''}
       </div>
       <div class="card st ${ready ? '' : 'off'}"><h3><span class="n">3</span>Traduci e salva</h3>
         <div id="iprog">${progHTML()}</div>
         <div class="acts" style="justify-content:flex-start">
-          ${running ? '<button class="btn" type="button" id="istop">Ferma</button>' : `<button class="btn pri" type="button" id="igo" ${ready && S.sample && S.st ? '' : 'disabled'}>${IMP.state === 'error' ? 'Riprova' : 'Traduci e salva'}</button>`}
+          ${running ? '<button class="btn" type="button" id="istop">Ferma</button>' : `<button class="btn pri" type="button" id="igo" ${ready && S.st && S.smReady && (S.sample || IMP.mode === 'paste') ? '' : 'disabled'}>${IMP.state === 'error' ? 'Riprova' : S.sample || !S.smReady || (S.tr && S.tr !== 'unavailable') ? 'Traduci e salva' : 'Salva la guida'}</button>`}
           ${IMP.state === 'done' && IMP.id ? `<a class="btn" href="#g-${encodeURIComponent(IMP.id)}">Apri la guida</a>` : ''}
         </div>
       </div>
     </div>`;
 }
 function progHTML() {
-  if (IMP.state === 'idle') return S.smReady && !S.sample ? '' : '<p class="small" style="margin:0">Claude ti chiederà il permesso la prima volta. Una guida lunga richiede qualche minuto.</p>';
+  if (IMP.state === 'idle') return S.smReady && !S.sample ? (S.tr && S.tr !== 'unavailable' ? '<p class="small" style="margin:0">La prima volta il browser scarica il traduttore. Una guida lunga richiede qualche minuto.</p>' : '') : '<p class="small" style="margin:0">Claude ti chiederà il permesso la prima volta. Una guida lunga richiede qualche minuto.</p>';
   const pc = IMP.total ? Math.round(IMP.done / IMP.total * 100) : 0;
   if (IMP.state === 'done') return `<div class="found"><span class="badge ok">${ico('check', 14)} Fatto</span><span>Guida salvata tra le tue guide.</span></div>
     <p class="small" style="margin:8px 0 0">${IMP.auto ? `Hai già il platino di questo gioco: ho segnato ${IMP.auto} trofei come ottenuti.` : IMP.plat ? 'Hai già il platino di questo gioco: le tue spunte restano come erano.' : 'Hai già dei trofei in questo gioco? Apri la guida e premi «Segna i trofei che ho già».'}</p>`;
@@ -1221,6 +1224,101 @@ function promptGrades(P) {
 function promptWeb(game, url) {
   return `Sei un esperto italiano di trofei PlayStation. Cerca sul web informazioni affidabili sui trofei del gioco «${game}» (${url ? 'guida di riferimento: ' + url : 'cerca la guida ai trofei di PSNProfiles o PowerPyx per questo gioco'}) e prepara una guida al platino in italiano, con parole tue. Lascia in originale i nomi dei trofei, delle missioni e dei personaggi. Niente markdown.\nRispondi solo con un oggetto JSON:\n{"game":"nome ufficiale del gioco","guideUrl":"link della guida ai trofei principale che hai usato","platform":"PS5, PS4…","difficulty":"x/10","playthroughs":"numero","hours":"numero","intro":"2-3 frasi","first":[{"title":"azione breve","why":"1-2 frasi","t":["nome trofeo"]}],"notes":["consiglio"],"roadmap":[{"title":"fase","text":"2-4 frasi","t":["nome trofeo"]}],"trophies":[{"n":"nome originale del trofeo","grade":"platinum|gold|silver|bronze","desc":"descrizione in italiano","tags":["missabile","storia","collezionabile","online","grind","difficolta","buggato"],"tip":"come ottenerlo, massimo 35 parole","miss":"solo per i missabili: quando si perde, massimo 25 parole"}],"sources":["url delle pagine usate"]}\nIncludi tutti i trofei della lista ufficiale. Se un dato non è affidabile lascialo vuoto invece di inventarlo.`;
 }
+/* Without Claude the app builds the guide itself from what PSNProfiles marks (grades, tags, phases, tips)
+   and translates the texts with the browser's own translator (Chrome, Edge), when the browser has one. */
+async function trAvail() {
+  if (typeof Translator === 'undefined') return 'unavailable';
+  /* Some browsers never answer: after a few seconds treat the translator as missing. */
+  const wait = new Promise(r => setTimeout(() => r('unavailable'), 4000));
+  try { const v = await Promise.race([Translator.availability({sourceLanguage: 'en', targetLanguage: 'it'}), wait]); return typeof v === 'string' ? v : 'unavailable'; } catch (e) { return 'unavailable'; }
+}
+let TRI = null;
+const TRCACHE = new Map();
+async function trOne(tr, p, signal) {
+  if (TRCACHE.has(p)) return TRCACHE.get(p);
+  let v;
+  try { v = await tr.translate(p, {signal}); }
+  catch (e) {
+    if (signal && signal.aborted) throw {code: 'cancelled'};
+    if (!(e && e.name === 'QuotaExceededError' && p.length > 80)) throw e;
+    let h = p.lastIndexOf(' ', p.length >> 1); if (h < 1) h = p.length >> 1;
+    v = (await trOne(tr, p.slice(0, h), signal)) + ' ' + (await trOne(tr, p.slice(h).trim(), signal));
+  }
+  TRCACHE.set(p, v);
+  return v;
+}
+async function trLong(tr, s, signal) {
+  const out = [];
+  for (const line of String(s || '').split('\n')) {
+    if (!line.trim()) { out.push(''); continue; }
+    const parts = []; let cur = '';
+    for (const x of line.length > 700 ? line.split(/(?<=[.!?])\s+/) : [line]) { if (cur && (cur + ' ' + x).length > 700) { parts.push(cur); cur = x; } else cur = cur ? cur + ' ' + x : x; }
+    if (cur) parts.push(cur);
+    const done = [];
+    for (const p of parts) { if (signal && signal.aborted) throw {code: 'cancelled'}; done.push(await trOne(tr, p.trim(), signal)); }
+    out.push(done.join(' '));
+  }
+  return out.join('\n').replace(/\n{3,}/g, '\n\n').trim();
+}
+function clipS(s, n) {
+  s = String(s || '').trim();
+  if (s.length <= n) return s;
+  const c = s.slice(0, n), k = Math.max(c.lastIndexOf('. '), c.lastIndexOf('.\n'), c.lastIndexOf('! '), c.lastIndexOf('? '));
+  return k > n * .5 ? c.slice(0, k + 1).trim() : c.replace(/\s+\S*$/, '') + '…';
+}
+const MISSRX = /missable|be missed|point of no return|locked out|locks? you out|before (you |completing|finishing|starting|leaving|beating|reaching)|permanently|no longer (be )?(available|obtainable)|can(not|'t) (go back|return)/i;
+const missSentence = s => (String(s || '').replace(/\s+/g, ' ').split(/(?<=[.!?])\s+/).find(x => MISSRX.test(x)) || '').trim();
+async function autoDoc(P, info) {
+  const signal = IMP.ctl && IMP.ctl.signal;
+  let tr = null;
+  if (S.tr && S.tr !== 'unavailable') {
+    IMP.step = 'Preparo il traduttore del browser'; updImp();
+    try {
+      /* If the browser neither answers nor shows download progress, go on without translating instead of waiting forever. */
+      TRI = TRI || await new Promise((res, rej) => {
+        let t = setTimeout(() => res(null), 20000);
+        Translator.create({sourceLanguage: 'en', targetLanguage: 'it', monitor(m) { m.addEventListener('downloadprogress', e => { clearTimeout(t); t = setTimeout(() => res(null), 90000); IMP.step = 'Scarico il traduttore del browser: ' + Math.round((e.loaded || 0) * 100) + '%'; updImp(); }); }})
+          .then(v => { clearTimeout(t); res(v); }, e => { clearTimeout(t); rej(e); });
+      });
+      tr = TRI;
+    } catch (e) { if (e && e.name === 'NotAllowedError') throw e; tr = null; }
+  }
+  const T = s => tr ? trLong(tr, s, signal) : Promise.resolve(String(s || '').trim());
+  IMP.total = P.trophies.length + P.roadmap.length + 1; IMP.done = 0;
+  IMP.step = tr ? 'Traduco la guida' : 'Preparo la guida'; updImp();
+  const step = () => { IMP.done++; updImp(); };
+  const trophies = [];
+  for (const t of P.trophies) {
+    if (signal && signal.aborted) throw {code: 'cancelled'};
+    const ms = t.tags.includes('missabile') ? missSentence(t.text) : '';
+    trophies.push({id: t.id, name: t.name, grade: GR.includes(t.grade) ? t.grade : 'bronze', rarity: t.rarity, tags: t.tags,
+      desc: str(await T(t.desc), 400) || t.desc, tip: str(await T(clipS(t.text, 1200)), 1600), miss: ms ? str(await T(clipS(ms, 400)), 500) : ''});
+    step();
+  }
+  const roadmap = [];
+  for (const r of P.roadmap) {
+    const title = str(await T(r.title), 160);
+    roadmap.push({title: title || 'Fase ' + (roadmap.length + 1), text: str(await T(clipS(r.text, 2500)), 3000), t: r.ids});
+    step();
+  }
+  const notes = [];
+  for (const x of P.tips.slice(0, 4)) { const v = str(await T(clipS(x.text, 400)), 500); if (v) notes.push(v); }
+  step();
+  const ids = tag => P.trophies.filter(t => t.tags.includes(tag)).map(t => t.id);
+  const miss = ids('missabile'), onl = ids('online'), bug = ids('buggato');
+  const first = [];
+  if (miss.length) first.push({title: 'Occhio ai trofei missabili', why: (miss.length === 1 ? 'Un trofeo si può perdere per sempre' : miss.length + ' trofei si possono perdere per sempre') + ': leggi quando si perdono e prendili prima di andare avanti nella storia.', t: miss.slice(0, 12)});
+  if (onl.length) first.push({title: 'Fai presto i trofei online', why: 'I server online possono chiudere: meglio non lasciarli per ultimi.', t: onl.slice(0, 12)});
+  if (bug.length) first.push({title: 'Attento ai trofei che si buggano', why: 'A volte non si sbloccano: fai un salvataggio di riserva prima di provarli.', t: bug.slice(0, 12)});
+  if (roadmap.length > 1) first.push({title: 'Segui le fasi in ordine', why: 'La guida divide il platino in ' + roadmap.length + ' fasi: seguirle in ordine evita di rifare parti del gioco.', t: roadmap[0].t.slice(0, 8)});
+  const bits = [];
+  if (P.difficulty) bits.push('difficoltà ' + P.difficulty);
+  if (P.playthroughs) bits.push(P.playthroughs === '1' ? 'una sola partita' : P.playthroughs + ' partite');
+  if (P.hours) bits.push('circa ' + P.hours + ' ore');
+  const intro = (bits.length ? 'Secondo la guida: ' + bits.join(', ') + '. ' : '') + P.trophies.length + ' trofei in tutto, ' + (miss.length ? (miss.length === 1 ? 'uno missabile' : miss.length + ' missabili') : 'nessuno missabile') + '.';
+  return {game: P.game || info.game, platform: P.platform, url: info.url || P.url || '', np: NPRX.test(P.np || '') ? P.np : '', author: P.author, difficulty: P.difficulty, playthroughs: P.playthroughs, hours: P.hours,
+    source: P.plain ? 'auto-text' : tr ? 'auto' : 'auto-en', intro, first, notes, roadmap, trophies};
+}
 async function pool(tasks, n, onDone) {
   let i = 0, err = null;
   const worker = async () => { while (i < tasks.length && !err) { const k = i++; try { await tasks[k](); onDone(); } catch (e) { if (!err) { err = e; IMP.ctl && IMP.ctl.abort(); } } } };
@@ -1230,14 +1328,17 @@ async function pool(tasks, n, onDone) {
 const sig = () => { const c = new AbortController(); const m = IMP.ctl; if (m) { if (m.signal.aborted) c.abort(); else m.signal.addEventListener('abort', () => c.abort(), {once: true}); } return c.signal; };
 async function runImport() {
   const info0 = impInfo();
-  if (!info0 || !S.sample || !S.st || IMP.state === 'running') return;
+  if (!info0 || !S.st || !S.smReady || IMP.state === 'running') return;
+  if (!S.sample && !(IMP.mode === 'paste' && IMP.parsed && IMP.parsed.trophies.length)) return;
   const info = {...info0};
   if (IMP.mode === 'paste' && IMP.parsed && info.byName && IMP.parsed.url) { const u = guideFromUrl(IMP.parsed.url); if (u) { info.id = u.id; info.url = IMP.parsed.url; } }
   IMP.state = 'running'; IMP.msg = ''; IMP.done = 0; IMP.ctl = new AbortController(); IMP.id = null; IMP.stopped = false;
   renderImport();
   try {
     let doc;
-    if (IMP.mode === 'paste') {
+    if (IMP.mode === 'paste' && !S.sample) {
+      doc = await autoDoc(IMP.parsed, info);
+    } else if (IMP.mode === 'paste') {
       const P = IMP.parsed;
       const batches = []; for (let i = 0; i < P.trophies.length; i += 6) batches.push(P.trophies.slice(i, i + 6));
       IMP.total = batches.length + 1 + (P.plain ? 1 : 0); IMP.step = 'Claude sta leggendo la guida';
@@ -1286,7 +1387,7 @@ async function runImport() {
     toast('Guida pronta: ' + doc.game);
   } catch (e) {
     IMP.state = IMP.stopped ? 'idle' : 'error';
-    IMP.msg = IMP.stopped ? 'Importazione fermata.' : e && e.code === 'quota_exceeded' ? 'Spazio esaurito nel database.' : errMsg(e);
+    IMP.msg = IMP.stopped ? 'Importazione fermata.' : e && e.code === 'quota_exceeded' ? 'Spazio esaurito per salvare la guida.' : e && e.name === 'NotAllowedError' ? 'Il browser deve scaricare il traduttore: premi di nuovo il pulsante.' : errMsg(e);
   }
   IMP.ctl = null;
   if (U.view === 'importa') renderImport();
@@ -1713,6 +1814,7 @@ function renderFoot() {
     const sm = await use('sample');
     if (sm) { S.sample = sm; const lim = await sm.limits().catch(() => null); S.web = !!(lim && lim.webSearch); }
   } catch (e) { S.sample = null; }
+  if (!S.sample) S.tr = await trAvail();
   S.smReady = true;
   if (U.view === 'importa' && IMP.state !== 'running') renderImport();
 })();
