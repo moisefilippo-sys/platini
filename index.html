@@ -1173,12 +1173,13 @@ function renderImport() {
         <div class="small" id="iinfo">${infoHTML(info)}</div>
       </div>
       <div class="card st ${info ? '' : 'off'}"><h3><span class="n">2</span>Come leggerla</h3>
-        <div class="seg" role="group" aria-label="Metodo">
+        ${S.inClaude ? `<div class="seg" role="group" aria-label="Metodo">
           <button type="button" data-mode="paste" aria-pressed="${IMP.mode === 'paste'}">Copia e incolla · precisa</button>
           <button type="button" data-mode="web" aria-pressed="${IMP.mode === 'web'}" ${S.web ? '' : 'disabled title="Ricerca web non disponibile qui"'}>Ricerca web · automatica</button>
-        </div>
+        </div>` : ''}
         ${IMP.mode === 'paste' ? `<p class="small" style="margin:0">PSNProfiles non permette alle app di leggere le sue pagine da sole, quindi la copi tu dal browser: l'app usa esattamente quella guida.</p>
-          <ol class="how"><li>${search ? `<a class="link" href="${esc(search)}" target="_blank" rel="noopener">${info && info.byName ? 'Cerca la guida su PSNProfiles' : 'Apri la guida'} ${ico('ext', 15)}</a>` : 'Apri la guida'}${info && info.byName ? ' e apri quella del tuo gioco' : ' nel browser'}.</li><li>Clicca su una parte vuota della pagina, premi <b>Ctrl+A</b> e poi <b>Ctrl+C</b>.</li><li>Torna qui, clicca nel riquadro e premi <b>Ctrl+V</b>.</li></ol>
+          ${info && info.byName && search ? `<a class="btn pri" href="${esc(search)}" target="_blank" rel="noopener" style="justify-self:start;white-space:normal;text-align:left">${ico('ext', 16)} Trova la guida di ${esc(info.game)}</a>` : ''}
+          <ol class="how"><li>${info && info.byName ? 'Premi «Trova la guida»: si apre la ricerca di PSNProfiles. Apri la guida del tuo gioco, di solito si chiama «Trophy Guide»' : `${search ? `<a class="link" href="${esc(search)}" target="_blank" rel="noopener">Apri la guida ${ico('ext', 15)}</a>` : 'Apri la guida'} nel browser`}.</li><li>Clicca su una parte vuota della pagina, premi <b>Ctrl+A</b> e poi <b>Ctrl+C</b>. Dal telefono: tieni premuto sul testo della guida, scegli «Seleziona tutto» e poi «Copia».</li><li>Torna qui, clicca nel riquadro e premi <b>Ctrl+V</b>, o dal telefono tieni premuto e scegli «Incolla».</li></ol>
           <textarea class="paste" id="ipaste" placeholder="Clicca qui e premi Ctrl+V" ${running || !info ? 'disabled' : ''} aria-label="Incolla qui la pagina della guida"></textarea>
           ${P ? `<div class="found"><span class="badge ok">${ico('check', 14)} Guida letta</span><b>${esc(P.game || info.game)}</b><span class="small">${P.trophies.length} trofei</span>${cnt.map(([g, n]) => `<span class="pg">${cup(g, 16)}${n}</span>`).join('')}<span class="badge red">${P.trophies.filter(t => t.tags.includes('missabile')).length} missabili</span>${P.plain ? `<span class="small">${S.sample ? 'letta dal testo: il grado dei trofei lo indica Claude' : 'letta dal testo: i gradi dei trofei non si vedono, meglio copiarla dal computer'}</span>` : `<span class="small">${P.roadmap.length} fasi</span>`}</div>` : ''}`
         : `<p class="small" style="margin:0">Non devi copiare niente: Claude cerca sul web la guida e le informazioni sui trofei del gioco e prepara tutto da solo. È meno precisa della guida originale: controlla i missabili importanti.</p>`}
