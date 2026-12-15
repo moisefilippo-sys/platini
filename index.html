@@ -1,0 +1,1722 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Platini</title>
+<meta name="claude:search" content="App per cacciatori di trofei PlayStation: ognuno collega il suo account e vede solo i suoi dati. Collezione dei platini con le icone dei giochi, libreria di guide e profilo con i giochi oltre il 50%. Importa una guida ai trofei di PSNProfiles e la riassume in italiano con trofei da fare prima, missabili e tabella di marcia; spunta da sola i trofei già ottenuti. Mostra livello e totali di platino, oro, argento e bronzo con coppe in stile PlayStation. Interfaccia scura da console, simile a un tracker di trofei.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0b0e14);--bg2:light-dark(#f4f6f9,#10141d);--card:light-dark(#ffffff,#131824);
+--ink:light-dark(#0e1525,#e8edf6);--mute:light-dark(#5a6477,#97a2b6);--line:light-dark(#e2e6ed,#232b3a);
+--acc:light-dark(#1d5cf0,#5b8fff);--accbg:light-dark(#eaf0ff,#17233f);--side:#0a1533;
+--plat:light-dark(#5878b8,#bccff5);--gold:light-dark(#b07f06,#f0c04a);--silver:light-dark(#76808f,#c7ced9);--bronze:light-dark(#a3561f,#e2955c);
+--red:light-dark(#c92a21,#ff6d61);--redbg:light-dark(#fdeeec,#2a1517);--ok:light-dark(#0b7a4e,#4cd49a);--okbg:light-dark(#e6f6ee,#11271e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;line-height:1.15;margin:0;font-weight:700;letter-spacing:-.01em}
+a{color:inherit}
+button,input,select,textarea{font:inherit;color:inherit}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid #6b9bff;outline-offset:2px}
+.ico{flex:none}
+.cup{flex:none;vertical-align:-4px}
+.cup.platinum{color:var(--plat)}.cup.gold{color:var(--gold)}.cup.silver{color:var(--silver)}.cup.bronze{color:var(--bronze)}
+.dark{--plat:#d6e2ff;--gold:#ffcf57;--silver:#d9dee7;--bronze:#f0a46d;color:#fff}
+
+/* splash */
+#splash{position:fixed;inset:0;z-index:50;background:var(--side);display:grid;place-items:center;color:#fff;transition:opacity .35s ease}
+#splash.out{opacity:0;pointer-events:none}
+.sp-in{display:grid;justify-items:center;gap:16px}
+.sp-name{font:700 30px "Inter Tight",sans-serif;letter-spacing:-.01em}
+.sp-bar{width:160px;height:4px;border-radius:9px;background:rgba(255,255,255,.15);overflow:hidden}
+.sp-bar i{display:block;width:40%;height:100%;background:#fff;border-radius:9px;animation:sp 1.1s ease-in-out infinite}
+@keyframes sp{0%{transform:translateX(-100%)}100%{transform:translateX(260%)}}
+.logo-mark{display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:#1d5cf0;color:#fff;flex:none}
+.logo-mark.big{width:76px;height:76px;border-radius:22px}
+
+/* shell */
+.app{display:grid;grid-template-columns:252px minmax(0,1fr);min-height:100vh}
+.side{position:sticky;top:0;height:100vh;background:var(--side);color:#fff;display:flex;flex-direction:column;padding:18px 14px;gap:4px}
+.brand{display:flex;align-items:center;gap:10px;font:700 20px "Inter Tight",sans-serif;text-decoration:none;color:inherit;padding:6px 8px 18px}
+.snav{display:grid;gap:2px}
+.snav a{display:flex;align-items:center;gap:12px;min-height:44px;padding:0 12px;border-radius:10px;text-decoration:none;color:rgba(255,255,255,.78);font-weight:500;font-size:15px}
+.snav a:hover{background:rgba(255,255,255,.07);color:#fff}
+.snav a[aria-current=page]{background:#1d5cf0;color:#fff}
+.sfoot{margin-top:auto;font-size:13px;color:rgba(255,255,255,.55);padding:8px}
+.main{display:flex;flex-direction:column;min-height:100vh}
+.topbar{position:sticky;top:0;z-index:6;min-height:64px;display:flex;align-items:center;gap:12px;padding:10px 28px;background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.topbar .brand{display:none;padding:0}
+.tt{display:flex;align-items:center;gap:6px;flex:1}
+.tt h1{font-size:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.iconbtn{display:inline-grid;place-items:center;width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:var(--card);text-decoration:none;cursor:pointer;flex:none}
+claude-share.cshare{--claude-radius:10px;--claude-height:40px;--claude-font-family:Inter,system-ui,sans-serif;flex:none}
+@media(max-width:420px){claude-share.cshare{display:none}}
+.acct{display:flex;align-items:center;gap:10px;min-height:44px;padding:4px 14px 4px 4px;border-radius:999px;border:1px solid var(--line);background:var(--card);text-decoration:none;flex:none;max-width:260px}
+.acct:hover{border-color:var(--acc)}
+.acct .nm{font-weight:600;font-size:15px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.acct .lv{font-size:12.5px;color:var(--mute);display:flex;gap:6px;align-items:center;white-space:nowrap}
+.acct.off{padding:4px 14px;color:var(--acc);font-weight:600;font-size:15px}
+.av{display:inline-grid;place-items:center;border-radius:50%;color:#fff;font:700 14px "Inter Tight",sans-serif;object-fit:cover;flex:none;background:#334}
+.content{padding:28px;max-width:1240px;width:100%;margin:0 auto;flex:1}
+.tabbar{display:none}
+@media(max-width:900px){
+ .app{grid-template-columns:minmax(0,1fr)}.side{display:none}
+ .topbar{padding:8px 16px}.topbar .brand{display:flex}.tt h1{display:none}.tt{justify-content:flex-start}
+ .content{padding:18px 16px calc(96px + env(safe-area-inset-bottom))}
+ .tabbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:7;background:var(--card);border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom));justify-content:space-around}
+ .tabbar a{display:grid;justify-items:center;gap:2px;min-width:60px;min-height:48px;padding:4px 6px;border-radius:10px;text-decoration:none;color:var(--mute);font-size:12.5px;font-weight:500}
+ .tabbar a[aria-current=page]{color:var(--acc)}
+ .acct .lv{display:none}.acct{padding-right:12px}
+}
+@media(max-width:420px){.acct .nm{max-width:110px}}
+body.detail-view .tt h1{display:block}
+@media(max-width:900px){body.detail-view .topbar .brand{display:none}}
+
+/* common */
+.ph{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:20px}
+.ph h2{font-size:clamp(26px,4vw,34px)}
+.ph p{margin:4px 0 0;color:var(--mute)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px}
+.pad{padding:20px}
+.ch{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:16px 20px;border-bottom:1px solid var(--line)}
+.ch h2{font-size:18px}
+.ch a{font-size:14px;font-weight:600;color:var(--acc);text-decoration:none}
+.mute{color:var(--mute)}.small{font-size:14px;color:var(--mute)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-weight:600;font-size:15px;cursor:pointer;text-decoration:none;white-space:nowrap}
+.btn:hover{border-color:var(--acc)}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn.pri:hover{filter:brightness(1.08)}
+.btn.light{background:#fff;border-color:#fff;color:#0a1533}
+.btn.ghostw{background:transparent;border-color:rgba(255,255,255,.35);color:#fff}
+.btn.danger{color:var(--red)}
+.btn:disabled{opacity:.5;cursor:default;filter:none}
+input[type=search],input[type=text],input[type=number],input[type=date],input[type=url],select{height:44px;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:0 12px;font-size:16px;width:100%}
+input:focus,select:focus,textarea:focus{border-color:var(--acc);outline:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 25%,transparent)}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}
+.bar .grow{flex:1 1 240px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}
+.chip{min-height:38px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-size:14px;font-weight:500;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip b{font-weight:600;opacity:.65;margin-left:5px}
+.badge{display:inline-flex;align-items:center;gap:4px;height:22px;padding:0 8px;border-radius:6px;font-size:12.5px;font-weight:600;background:var(--bg2);color:var(--mute);border:1px solid var(--line);white-space:nowrap}
+.badge.acc{background:var(--accbg);color:var(--acc);border-color:transparent}
+.badge.red{background:var(--redbg);color:var(--red);border-color:transparent}
+.badge.ok{background:var(--okbg);color:var(--ok);border-color:transparent}
+.pbar{height:8px;border-radius:99px;background:var(--bg2);overflow:hidden}
+.pbar i{display:block;height:100%;background:var(--acc);border-radius:99px;transition:width .3s}
+.note{background:var(--bg2);border-radius:12px;padding:12px 14px;margin:0 0 16px;font-size:15px}
+.note.err{background:var(--redbg);color:var(--ink)}
+.empty{border:1.5px dashed var(--line);border-radius:16px;padding:36px 20px;text-align:center;color:var(--mute)}
+.empty h3{color:var(--ink);font-size:20px;margin-bottom:6px}
+.empty .btn{margin-top:14px}
+.tile{display:grid;place-items:center;border-radius:12px;font:700 17px "Inter Tight",sans-serif;color:#fff;flex:none}
+.cov{position:relative;overflow:hidden;border-radius:12px;background:#151c2e;flex:none;aspect-ratio:1;isolation:isolate}
+.cov img{position:absolute;inset:0;width:100%;height:100%;display:block}
+.cov .bg{object-fit:cover;filter:blur(14px) brightness(.6);transform:scale(1.25)}
+.cov .fg{object-fit:contain}
+.cov.sm img{object-fit:cover}
+.cov.ph{display:grid;align-content:end;padding:11%;color:#fff;background:radial-gradient(120% 90% at 90% 0%,hsl(var(--h) 75% 50% / .75),transparent 62%),linear-gradient(160deg,hsl(var(--h) 55% 28%),hsl(calc(var(--h) + 40) 60% 10%))}
+.cov.ph b{font:700 clamp(17px,2.2vw,23px)/1.08 "Inter Tight",sans-serif;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.cov.ph.sm{align-content:center;justify-items:center;padding:0}
+.cov.ph.sm b{font-size:inherit}
+.pcov{position:relative}
+.cbtn{position:absolute;right:10px;top:10px;display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 12px;border-radius:999px;border:0;background:rgba(8,12,24,.74);color:#fff;font-size:13.5px;font-weight:600;cursor:pointer;transition:opacity .15s}
+.cbtn.ic{right:6px;top:6px;width:36px;padding:0;justify-content:center}
+.cbtn:focus-visible{outline:3px solid #6b9bff}
+.pcov:not(:hover):not(:focus-within) .cbtn.has{opacity:0}
+@media(hover:none){.pcov:not(:hover):not(:focus-within) .cbtn.has{opacity:1}}
+.cvrow{display:grid;grid-template-columns:150px minmax(0,1fr);gap:16px;align-items:center}
+@media(max-width:520px){.cvrow{grid-template-columns:96px minmax(0,1fr)}}
+.okbox{background:var(--okbg);border-radius:12px;padding:12px 14px;display:grid;gap:8px;justify-items:start}
+.note.ok{background:var(--okbg)}
+
+/* banner */
+.banner{background:var(--side);color:#fff;border-radius:20px;padding:26px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px 22px;align-items:center;margin-bottom:20px}
+.banner .hi{font:700 clamp(26px,4vw,36px)/1.1 "Inter Tight",sans-serif}
+.banner .sub{color:rgba(255,255,255,.75);margin-top:4px}
+.banner .tots{grid-column:1/-1;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.banner .t{background:rgba(255,255,255,.08);border-radius:14px;padding:12px 14px}
+.banner .t b{display:block;font:700 clamp(22px,3.2vw,32px)/1.1 "Inter Tight",sans-serif}
+.banner .t span{display:flex;align-items:center;gap:6px;font-size:14px;color:rgba(255,255,255,.8)}
+.banner .acts{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:10px}
+.welcome{grid-template-columns:minmax(0,1fr)}
+.welcome p{color:rgba(255,255,255,.8);margin:6px 0 0;max-width:60ch}
+@media(max-width:700px){.banner .tots{grid-template-columns:repeat(2,minmax(0,1fr))}.banner .t.tot{grid-column:1/-1}}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:20px}
+.kpi{padding:16px 18px}
+.kpi b{display:block;font:700 28px/1.1 "Inter Tight",sans-serif}
+.kpi span{font-size:14px;color:var(--mute)}
+@media(max-width:700px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:20px;margin-bottom:20px}
+.rows{list-style:none;margin:0;padding:0}
+.rows li+li{border-top:1px solid var(--line)}
+.row{display:flex;align-items:center;gap:14px;padding:14px 20px;text-decoration:none}
+a.row:hover{background:var(--bg2)}
+.row .grow{flex:1}
+.row .t1{font-weight:600}
+.row .t2{font-size:14px;color:var(--mute);overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.row .pbar{margin-top:8px}
+.ring{--p:0;width:46px;height:46px;border-radius:50%;background:conic-gradient(var(--acc) calc(var(--p)*1%),var(--bg2) 0);display:grid;place-items:center;flex:none}
+.ring span{width:36px;height:36px;border-radius:50%;background:var(--card);display:grid;place-items:center;font-size:12px;font-weight:600}
+
+/* platini */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:14px}
+.pc{display:grid;align-content:start;overflow:hidden}
+.pc .cov{width:100%;border-radius:0}
+.pbody{padding:14px 14px 10px;display:grid;gap:12px}
+.pc h3{font-size:17px;overflow-wrap:anywhere}
+.pc .meta{margin-top:4px}
+@media(max-width:600px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.pbody{padding:10px 10px 6px;gap:10px}.pc h3{font-size:15px}.pc .cnt small{display:none}.pc .cnt{font-size:16px}.cbtn span{display:none}.cbtn{width:36px;padding:0;justify-content:center;right:6px;top:6px}}
+.covnote{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;background:var(--bg2);border-radius:12px;padding:10px 14px;margin-bottom:16px;font-size:15px}
+.meta{color:var(--mute);font-size:14px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.counts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;background:var(--bg2);border-radius:12px;padding:10px 6px}
+.cnt{display:grid;justify-items:center;gap:2px;font:700 19px/1.1 "Inter Tight",sans-serif}
+.cnt small{font:500 12.5px Inter,sans-serif;color:var(--mute)}
+.pc footer{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.link{background:none;border:0;padding:0 4px;min-height:40px;color:var(--acc);font-weight:600;cursor:pointer;font-size:14px;text-decoration:none;display:inline-flex;align-items:center;gap:4px}
+.sumline{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin:-6px 0 18px;font-weight:600}
+.sumline span{display:inline-flex;align-items:center;gap:6px}
+
+/* guide list */
+.glist{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:14px}
+.gc{padding:18px;display:grid;gap:12px;text-decoration:none}
+.gc:hover{border-color:var(--acc)}
+.gc header{display:flex;gap:12px;align-items:center}
+.gc h3{font-size:18px}
+
+/* import & account */
+.steps3{display:grid;gap:16px;max-width:860px}
+.st{padding:20px;display:grid;gap:12px}
+.st h3{font-size:18px;display:flex;align-items:center;gap:10px}
+.st h3 .n{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--accbg);color:var(--acc);font-size:14px}
+.st.off{opacity:.55}
+.seg{display:inline-flex;gap:4px;background:var(--bg2);padding:4px;border-radius:12px;flex-wrap:wrap}
+.seg button{min-height:40px;padding:0 14px;border-radius:9px;border:0;background:transparent;font-weight:600;font-size:14px;cursor:pointer;color:var(--mute)}
+.seg button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+ol.how{margin:0;padding-left:22px;display:grid;gap:6px}
+ol.how .link{display:inline;min-height:0;padding:0 2px}
+ol.how .link .ico{vertical-align:-2px}
+textarea.paste{width:100%;min-height:120px;border:2px dashed var(--line);border-radius:14px;background:var(--bg2);padding:16px;font-size:16px;resize:vertical;text-align:center}
+textarea.paste::placeholder{color:var(--mute)}
+.found{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.plog{list-style:none;margin:0;padding:0;display:grid;gap:6px;font-size:15px}
+.plog li{display:flex;gap:8px;align-items:center}
+.plog .dot{width:10px;height:10px;border-radius:50%;background:var(--line);flex:none}
+.plog .run .dot{background:var(--acc);animation:pulse 1s ease-in-out infinite}
+.plog .ok .dot{background:var(--ok)}
+@keyframes pulse{50%{opacity:.35}}
+.profile{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:center}
+.profile h2{font-size:26px}
+.formrow{display:grid;gap:12px;max-width:520px}
+.half-card{margin-bottom:16px}
+.ghead{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:flex-start}
+.ghead h3{display:flex;align-items:center;gap:8px;font-size:19px}
+ul.half .row{padding:14px 0;align-items:flex-start}
+.icbtn{all:unset;cursor:pointer;border-radius:12px;flex:none;line-height:0}
+.icbtn:focus-visible{outline:3px solid #6b9bff;outline-offset:2px}
+.hbar{display:flex;align-items:center;gap:10px;margin-top:8px}
+.hbar .pbar{flex:1;margin:0}
+.hbar b{font:700 17px "Inter Tight",sans-serif;min-width:3em;text-align:end}
+.hfoot{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0 12px}
+label.f{display:grid;gap:6px;font-size:14px;font-weight:600;color:var(--mute)}
+
+/* detail */
+.dhead{padding:22px;display:grid;gap:16px;margin-bottom:16px}
+.dhead h2{font-size:clamp(26px,4vw,36px)}
+.dtop{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:center}
+@media(max-width:600px){.dtop .cov{width:84px!important;height:84px!important}.dtop{gap:14px}}
+.stats{display:flex;flex-wrap:wrap;gap:10px}
+.stat{background:var(--bg2);border-radius:12px;padding:10px 14px;min-width:100px}
+.stat b{display:block;font:700 22px/1.1 "Inter Tight",sans-serif}
+.stat span{font-size:13px;color:var(--mute)}
+.stat.warn{background:var(--redbg)}.stat.warn b{color:var(--red)}
+.prog{display:grid;gap:8px}
+.prog .line{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;font-weight:600}
+.prog .big{font:700 22px "Inter Tight",sans-serif;margin-right:4px}
+.pg{display:inline-flex;gap:5px;align-items:center;font-size:15px}
+.prog .pbar{height:10px}
+.tabs2{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:20px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
+.tabs2 button{min-height:46px;padding:0 16px;border:0;background:none;font-weight:600;font-size:15px;color:var(--mute);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap}
+.tabs2 button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--acc)}
+.sec{margin-bottom:28px}
+.sec>h3{font-size:20px;margin-bottom:4px}
+.lead{color:var(--mute);margin:0 0 14px;max-width:70ch}
+.intro{font-size:17px;max-width:72ch;margin:0 0 24px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:28px}
+ol.steps{list-style:none;margin:0;padding:0;display:grid;gap:10px;counter-reset:s}
+ol.steps li{counter-increment:s;display:grid;grid-template-columns:32px minmax(0,1fr);gap:12px;padding:14px}
+ol.steps li::before{content:counter(s);width:30px;height:30px;border-radius:50%;background:var(--acc);color:#fff;display:grid;place-items:center;font:700 14px "Inter Tight",sans-serif}
+ol.steps h4{font:600 16px Inter,sans-serif;margin:4px 0}
+ol.steps p{margin:0 0 8px}
+.tlinks{display:flex;flex-wrap:wrap;gap:6px}
+.tlink{display:inline-flex;align-items:center;gap:5px;min-height:34px;padding:2px 12px 2px 8px;border-radius:999px;background:var(--bg2);border:0;font-size:14px;font-weight:500;cursor:pointer;text-align:start}
+.tlink.done{text-decoration:line-through;opacity:.6}
+ul.miss{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+ul.miss li{background:var(--redbg);border-radius:14px;padding:12px 14px;display:grid;gap:4px}
+ul.miss .tlink{background:transparent;padding-left:0;font-weight:600;color:var(--red);font-size:16px}
+ul.miss p{margin:0;font-size:15px}
+ul.miss li.done{opacity:.55}
+ul.notes{margin:0;padding-left:20px;display:grid;gap:8px;max-width:80ch}
+ol.road{list-style:none;margin:0;padding:0}
+ol.road li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:16px;position:relative;padding-bottom:26px}
+ol.road li::after{content:"";position:absolute;left:21px;top:46px;bottom:0;width:2px;background:var(--line)}
+ol.road li:last-child::after{display:none}
+ol.road .n{width:44px;height:44px;border-radius:50%;background:var(--accbg);color:var(--acc);display:grid;place-items:center;font:700 17px "Inter Tight",sans-serif}
+ol.road h4{font:700 19px "Inter Tight",sans-serif;margin:10px 0 6px}
+ol.road p{margin:0 0 6px;max-width:72ch}
+ul.tl{list-style:none;padding:0;margin:0;overflow:hidden}
+.tr+.tr{border-top:1px solid var(--line)}
+.trr{display:grid;grid-template-columns:44px minmax(0,1fr);align-items:start;gap:4px;padding:8px 12px 8px 6px}
+.chk{display:grid;place-items:center;width:44px;height:44px;cursor:pointer}
+.chk input{width:22px;height:22px;accent-color:var(--acc);cursor:pointer;margin:0}
+.trh{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:10px;align-items:start;padding:8px 4px;border-radius:10px}
+.trh:focus-visible{outline:3px solid #6b9bff}
+.tname{font-weight:600}
+.tdesc{color:var(--mute);font-size:15px}
+.rar{text-align:end;font-size:13px;color:var(--mute);white-space:nowrap;padding-top:2px}
+.rar b{display:block;font:600 15px "Inter Tight",sans-serif;color:var(--ink)}
+.tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.tag{font-size:13px;line-height:1.5;padding:0 8px;border-radius:6px;background:var(--bg2);color:var(--mute);font-weight:500}
+.tag.missabile{background:var(--red);color:#fff}
+.tag.first{background:var(--acc);color:#fff}
+.tr.done .tname{text-decoration:line-through;opacity:.6}
+.tr.done .cup{opacity:.45}
+.tr.flash{animation:fl 1.6s ease}
+@keyframes fl{0%,40%{background:var(--accbg)}100%{background:transparent}}
+.trb{padding:0 18px 16px 94px;display:grid;gap:10px}
+.trb p{margin:0;max-width:72ch}
+.warnbox{background:var(--redbg);border-radius:10px;padding:10px 12px}
+.warnbox strong{color:var(--red)}
+@media(max-width:600px){.trb{padding:0 14px 14px}.trh{grid-template-columns:26px minmax(0,1fr)}.rar{grid-column:2;text-align:start;padding:0}.rar b{display:inline;margin-right:6px}}
+.foot{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;border-top:1px solid var(--line);padding-top:20px;margin-top:8px}
+
+dialog{border:0;border-radius:18px;padding:0;background:var(--card);color:var(--ink);width:min(520px,calc(100vw - 24px));box-shadow:0 24px 60px rgba(0,0,0,.35)}
+dialog::backdrop{background:rgba(5,10,25,.6)}
+dialog form{display:grid;gap:14px;padding:22px}
+dialog h2{font-size:22px}
+dialog label{display:grid;gap:4px;font-size:14px;font-weight:600;color:var(--mute)}
+.f3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.f2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;align-items:center}
+.acts .sp{flex:1}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:15px;z-index:60;max-width:calc(100vw - 24px)}
+@media(max-width:900px){#toast{bottom:92px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div id="splash" role="status" aria-label="Caricamento">
+  <div class="sp-in">
+    <div class="logo-mark big"><svg width="40" height="40" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 2h10v2h3.5v3.2A4.8 4.8 0 0 1 15.9 12a5.2 5.2 0 0 1-2.9 2.6V17h3v2.2H8V17h3v-2.4A5.2 5.2 0 0 1 8.1 12 4.8 4.8 0 0 1 3.5 7.2V4H7V2Zm0 4H5.5v1.2A2.8 2.8 0 0 0 7.3 9.8 7 7 0 0 1 7 8V6Zm10 0v2c0 .6-.1 1.2-.3 1.8a2.8 2.8 0 0 0 1.8-2.6V6H17ZM6.5 20.5h11V22h-11z"/></svg></div>
+    <div class="sp-name">Platini</div>
+    <div class="sp-bar"><i></i></div>
+  </div>
+</div>
+
+<div class="app">
+  <aside class="side">
+    <a class="brand" href="#home"><span class="logo-mark" data-cup="18"></span>Platini</a>
+    <nav class="snav" aria-label="Menu">
+      <a href="#home" data-v="home" data-i="home">Home</a>
+      <a href="#platini" data-v="platini" data-i="trophy">I miei platini</a>
+      <a href="#guide" data-v="guide" data-i="book">Guide</a>
+      <a href="#importa" data-v="importa" data-i="import">Importa guida</a>
+      <a href="#account" data-v="account" data-i="user">Account PSN</a>
+    </nav>
+    <div class="sfoot">I tuoi dati li vedi solo tu.</div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <a class="brand" href="#home"><span class="logo-mark" data-cup="18"></span>Platini</a>
+      <div class="tt"><a id="tback" class="iconbtn" href="#guide" aria-label="Indietro" hidden></a><h1 id="ttitle">Home</h1></div>
+      <claude-share class="cshare"></claude-share>
+      <a id="acct" class="acct off" href="#account">Collega PSN</a>
+    </header>
+
+    <div class="content">
+      <section class="screen" id="s-home"></section>
+
+      <section class="screen" id="s-platini" hidden>
+        <div class="ph"><div><h2>I miei platini</h2><p id="psub">Ogni gioco platinato con i suoi trofei, divisi per grado.</p></div>
+          <button class="btn pri" id="padd" type="button">+ Aggiungi platino</button></div>
+        <div class="sumline" id="psum"></div>
+        <div class="bar">
+          <div class="grow"><input type="search" id="pq" placeholder="Cerca un gioco" aria-label="Cerca un gioco"></div>
+          <select id="psort" aria-label="Ordina" style="width:auto">
+            <option value="recenti">Più recenti</option>
+            <option value="az">Nome A–Z</option>
+            <option value="trofei">Più trofei</option>
+          </select>
+        </div>
+        <div class="chips" id="pchips"></div>
+        <div id="pmsg"></div>
+        <div class="grid" id="pgrid"></div>
+      </section>
+
+      <section class="screen" id="s-guide" hidden></section>
+      <section class="screen" id="s-importa" hidden></section>
+      <section class="screen" id="s-account" hidden>
+        <div class="ph"><div><h2>Account PSN</h2><p>Il tuo nome, il livello e i platini del tuo profilo.</p></div></div>
+        <div id="accCard"></div>
+        <div id="accGames"></div>
+        <div id="accSync"></div>
+      </section>
+      <section class="screen" id="s-detail" hidden></section>
+    </div>
+  </div>
+
+  <nav class="tabbar" aria-label="Menu">
+    <a href="#home" data-v="home" data-i="home">Home</a>
+    <a href="#platini" data-v="platini" data-i="trophy">Platini</a>
+    <a href="#guide" data-v="guide" data-i="book">Guide</a>
+    <a href="#importa" data-v="importa" data-i="import">Importa</a>
+    <a href="#account" data-v="account" data-i="user">Account</a>
+  </nav>
+</div>
+
+<dialog id="dlg"></dialog>
+<div id="toast" hidden role="status"></div>
+
+<script>
+{
+/* ================= helpers ================= */
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+const nl = s => esc(s).replace(/\n/g, '<br>');
+const safeUrl = u => /^https:\/\/[^\s"'<>]+$/.test(String(u || '')) ? String(u) : '';
+const num = n => { const v = typeof n === 'string' ? Number(n.replace(/[^\d.-]/g, '')) : Number(n); return Number.isFinite(v) ? Math.max(0, Math.round(v)) : 0; };
+const str = (v, max = 2000) => typeof v === 'string' ? v.trim().slice(0, max) : '';
+const norm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]/g, '');
+const fmtN = n => num(n).toLocaleString('it-IT');
+const GR = ['platinum', 'gold', 'silver', 'bronze'];
+const GN = {platinum: 'Platino', gold: 'Oro', silver: 'Argento', bronze: 'Bronzo'};
+const GNP = {platinum: 'Platini', gold: 'Ori', silver: 'Argenti', bronze: 'Bronzi'};
+const TG = {storia: 'Storia', missabile: 'Missabile', collezionabile: 'Collezionabile', buggato: 'Può buggarsi', grind: 'Grind', online: 'Online', offline: 'Offline', difficolta: 'Difficoltà', nonmissabile: 'Non missabile', irraggiungibile: 'Non ottenibile', dlc: 'DLC'};
+const TGF = {missabile: 'Missabili', collezionabile: 'Collezionabili', buggato: 'Buggati'};
+const CATMAP = {STORY: 'storia', MISSABLE: 'missabile', COLLECTABLE: 'collezionabile', COLLECTIBLE: 'collezionabile', BUGGY: 'buggato', GLITCHED: 'buggato', GRIND: 'grind', ONLINE: 'online', OFFLINE: 'offline', DIFFICULTY: 'difficolta', UNMISSABLE: 'nonmissabile', UNOBTAINABLE: 'irraggiungibile', DLC: 'dlc'};
+const CUP = 'M7 2h10v2h3.5v3.2A4.8 4.8 0 0 1 15.9 12a5.2 5.2 0 0 1-2.9 2.6V17h3v2.2H8V17h3v-2.4A5.2 5.2 0 0 1 8.1 12 4.8 4.8 0 0 1 3.5 7.2V4H7V2Zm0 4H5.5v1.2A2.8 2.8 0 0 0 7.3 9.8 7 7 0 0 1 7 8V6Zm10 0v2c0 .6-.1 1.2-.3 1.8a2.8 2.8 0 0 0 1.8-2.6V6H17ZM6.5 20.5h11V22h-11z';
+/* PlayStation-style trophy cups: one gradient symbol per grade, drawn once and reused */
+const TRC = {platinum: ['#f6f9ff', '#a9c4f4', '#5174c0', '#29407c'], gold: ['#fff3b4', '#f5c63e', '#b47b05', '#6b4600'], silver: ['#ffffff', '#d5dae2', '#8c95a4', '#515968'], bronze: ['#ffd8b3', '#d98a4b', '#8d4a1b', '#53280a']};
+const HANDLES = 'M6.4 5.3H4.1v1.5a4.2 4.2 0 0 0 3.7 4.1M17.6 5.3h2.3v1.5a4.2 4.2 0 0 1-3.7 4.1';
+document.body.insertAdjacentHTML('afterbegin', `<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>${GR.map(g => { const c = TRC[g], f = `url(#tg-${g})`; return `<linearGradient id="tg-${g}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c[0]}"/><stop offset=".5" stop-color="${c[1]}"/><stop offset="1" stop-color="${c[2]}"/></linearGradient>
+<symbol id="tr-${g}" viewBox="0 0 24 24"><path d="${HANDLES}" fill="none" stroke="${c[3]}" stroke-width="2.7" stroke-linecap="round"/><path d="${HANDLES}" fill="none" stroke="${f}" stroke-width="1.3" stroke-linecap="round"/>
+<g fill="${f}" stroke="${c[3]}" stroke-width=".7" stroke-linejoin="round"><path d="M6 3h12v4.8a6 6 0 0 1-12 0z"/><path d="M10.7 13.6h2.6v2.7h-2.6z"/><path d="M8.7 16.3h6.6l.9 2.3H7.8z"/><path d="M6.6 18.6h10.8v2.8H6.6z"/></g>
+<path d="M6.95 18.95h10.1v2.1H6.95z" fill="#000" opacity=".22"/><path d="M8.2 4.3h1.5v3.6c0 1.7.8 3.1 2 4-2-.3-3.5-2-3.5-4z" fill="#fff" opacity=".6"/></symbol>`; }).join('')}</defs></svg>`);
+const cup = (g, s = 20) => { g = GR.includes(g) ? g : 'bronze'; return `<svg class="cup ${g}" width="${s}" height="${s}" viewBox="0 0 24 24" role="img" aria-label="${GN[g]}"><use href="#tr-${g}"/></svg>`; };
+const IC = {
+  home: '<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9v11h5v-6h4v6h5V9"/>',
+  trophy: '<path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5v1a3 3 0 0 0 3 3M16 6h3v1a3 3 0 0 1-3 3M12 13v4M8.5 20h7M10 17h4"/>',
+  book: '<path d="M4 5a2 2 0 0 1 2-2h5v17H6a2 2 0 0 0-2 2z"/><path d="M20 5a2 2 0 0 0-2-2h-5v17h5a2 2 0 0 1 2 2z"/>',
+  import: '<path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 17v3h16v-3"/>',
+  user: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+  back: '<path d="M15 5l-7 7 7 7"/>',
+  ext: '<path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',
+  alert: '<path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17v.5"/>',
+  check: '<path d="M5 12.5 10 17l9-10"/>',
+  cal: '<rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
+  img: '<rect x="3.5" y="4.5" width="17" height="15" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="m20.5 16-4.5-4.5-9 8"/>'
+};
+const ico = (n, s = 20) => `<svg class="ico" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n] || ''}</svg>`;
+function fmtDate(s) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(String(s || ''))) return '';
+  const [y, m, d] = s.split('-').map(Number);
+  return new Date(y, m - 1, d).toLocaleDateString('it-IT', {day: 'numeric', month: 'short', year: 'numeric'});
+}
+function today() { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+function hue(s) { let h = 0; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) % 360; return h; }
+function initials(s) { return String(s).replace(/[^\p{L}\p{N} ]/gu, ' ').split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase() || '?'; }
+function slug(s) { return String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 80) || 'gioco'; }
+const tile = (name, s = 48) => `<div class="tile" style="width:${s}px;height:${s}px;background:hsl(${hue(name)} 50% 36%)">${esc(initials(name))}</div>`;
+const AVRX = /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/;
+const AVOK = v => AVRX.test(v || '') || /^\/_blob\/[A-Za-z0-9]{8,64}$/.test(v || '');
+function avatar(p, s = 34) {
+  if (p && AVOK(p.avatar)) return `<img class="av" src="${p.avatar}" width="${s}" height="${s}" style="width:${s}px;height:${s}px;object-fit:cover" alt="">`;
+  const n = (p && p.psn) || '?';
+  return `<span class="av" style="width:${s}px;height:${s}px;background:hsl(${hue(n)} 50% 40%);font-size:${Math.round(s * .4)}px">${esc(initials(n))}</span>`;
+}
+/* covers: one per game, shared by its platinum and its guide (db covers/{key}) */
+const ckey = g => slug(String(g || '').replace(/[™®©]/g, ''));
+/* Outside Claude (e.g. GitHub Pages) the icons come from the covers/ folder next to this page: one file per game, named by ckey. */
+const SITE_COVERS = ['007-first-light', 'assassin-s-creed-black-flag-resynced', 'assassin-s-creed-ii', 'assassin-s-creed-mirage', 'assassin-s-creed-syndicate', 'assassin-s-creed-unity', 'astro-s-playroom', 'ea-sports-fc-26', 'elden-ring', 'fortnite', 'grand-theft-auto-san-andreas', 'grand-theft-auto-v', 'grand-theft-auto-vi', 'grand-theft-auto-vice-city', 'mafia-the-old-country', 'marvel-s-spider-man-2', 'marvel-s-spider-man-miles-morales', 'marvel-s-spider-man-remastered', 'marvel-s-wolverine', 'ratchet-clank-rift-apart', 'resident-evil-3', 'resident-evil-requiem', 'rocket-league', 'sekiro-shadows-die-twice', 'the-last-of-us-part-i', 'the-last-of-us-part-ii-remastered', 'tom-clancy-s-rainbow-six-siege', 'toy-story-3', 'tung-tung-tung-sahur-runner'];
+const COVRX = /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/;
+const NPRX = /^\d+-[a-z0-9-]{1,120}$/;
+function coverSrc(game) {
+  const c = S.covers[ckey(game)];
+  if (!c) return '';
+  if (typeof c.url === 'string' && /^\/_blob\/[\w.-]{1,200}$/.test(c.url)) return c.url;
+  if (typeof c.asset === 'string' && /^[\w.-]{1,200}$/.test(c.asset)) return '/_blob/' + c.asset;
+  if (typeof c.file === 'string' && /^covers\/[\w.-]{1,120}\.(png|jpe?g|webp)$/.test(c.file)) return c.file;
+  if (COVRX.test(c.src || '')) return c.src;
+  return '';
+}
+const covVer = game => { const c = S.covers[ckey(game)]; return c ? String(c.url || c.asset || c.file || (c.src || '').length || '') : ''; };
+function cover(game, s = 0) {
+  const src = coverSrc(game), sm = s && s < 100, st = s ? `width:${s}px;height:${s}px;` : '';
+  if (src) return sm
+    ? `<div class="cov sm" style="${st}"><img src="${esc(src)}" alt="" loading="lazy"></div>`
+    : `<div class="cov" style="${st}"><img class="bg" src="${esc(src)}" alt="" aria-hidden="true" loading="lazy"><img class="fg" src="${esc(src)}" alt="Icona di ${esc(game)}" loading="lazy"></div>`;
+  return `<div class="cov ph${sm ? ' sm' : ''}" style="${st}--h:${hue(game)}${sm ? ';font-size:' + Math.round(s * .34) + 'px' : ''}"><b>${esc(sm ? initials(game) : game)}</b></div>`;
+}
+function covBox(game, s = 0) {
+  const has = !!coverSrc(game);
+  const btn = S.cst ? `<button class="cbtn${has ? ' has' : ''}${s ? ' ic' : ''}" type="button" data-cover="${esc(game)}" aria-label="${has ? 'Cambia' : 'Aggiungi'} l'icona di ${esc(game)}" title="${has ? 'Cambia icona' : 'Aggiungi icona'}">${ico('img', 17)}${s ? '' : `<span>${has ? 'Cambia' : 'Aggiungi icona'}</span>`}</button>` : '';
+  return `<div class="pcov" data-g="${esc(game)}" data-s="${s}" data-v="${esc(covVer(game))}">${cover(game, s)}${btn}</div>`;
+}
+function refreshCovers() { for (const el of $$('.pcov[data-g]')) if (el.dataset.v !== covVer(el.dataset.g)) el.outerHTML = covBox(el.dataset.g, +el.dataset.s || 0); }
+let tt;
+function toast(m) { const t = $('#toast'); t.textContent = m; t.hidden = false; clearTimeout(tt); tt = setTimeout(() => t.hidden = true, 3800); }
+const MONTHS = {january: 1, february: 2, march: 3, april: 4, may: 5, june: 6, july: 7, august: 8, september: 9, october: 10, november: 11, december: 12};
+function enDate(s) {
+  const m = String(s || '').match(/(\d{1,2})(?:st|nd|rd|th)?\s+(January|February|March|April|May|June|July|August|September|October|November|December)\s+(\d{4})/i);
+  if (!m) return '';
+  return m[3] + '-' + String(MONTHS[m[2].toLowerCase()]).padStart(2, '0') + '-' + String(+m[1]).padStart(2, '0');
+}
+
+/* ================= state ================= */
+const S = {db: null, sample: null, assets: null, web: false, guides: [], plats: [], prog: {}, covers: {}, games: null, profile: null, gReady: false, pReady: false, prReady: false, progLive: false, noDb: false, slow: false};
+const U = {view: 'home', gid: null, gmin: 50, dtab: 'panoramica', pq: '', sort: 'recenti', plat: 'tutte', f: 'tutti', hide: false, tq: '', open: new Set(), goT: null};
+const IMP = {url: '', game: '', mode: 'paste', parsed: null, msg: '', state: 'idle', done: 0, total: 0, ctl: null, id: null, step: ''};
+const ACC = {parsed: null, state: 'idle', msg: '', done: 0, total: 0};
+const W = {};
+
+/* ================= parsers (PSNProfiles pages copied by the user) ================= */
+const BLOCK = /^(P|DIV|LI|UL|OL|H[1-6]|TR|TABLE|TBODY|THEAD|SECTION|ARTICLE|CENTER|BLOCKQUOTE|FIGURE|HR)$/;
+function txt(el) {
+  let out = '';
+  const walk = n => {
+    if (n.nodeType === 3) { out += n.nodeValue; return; }
+    if (n.nodeType !== 1) return;
+    const t = n.tagName;
+    if (t === 'SCRIPT' || t === 'STYLE' || t === 'NOSCRIPT' || t === 'IFRAME' || t === 'svg') return;
+    if (t === 'BR') { out += '\n'; return; }
+    const b = BLOCK.test(t);
+    if (b) out += '\n';
+    if (t === 'LI') out += '• ';
+    for (const c of n.childNodes) walk(c);
+    if (b) out += '\n';
+    else if (t === 'TD' || t === 'TH') out += ' ';
+  };
+  walk(el);
+  return out.replace(/[ \t ]+/g, ' ').replace(/ *\n */g, '\n').replace(/\n{2,}/g, '\n').trim();
+}
+function gradeOf(table) {
+  for (const i of table.querySelectorAll('img')) {
+    if (i.classList.contains('trophy')) continue;
+    const m = ((i.getAttribute('alt') || '') + ' ' + (i.getAttribute('src') || '') + ' ' + (i.getAttribute('title') || '')).match(/platinum|gold|silver|bronze/i);
+    if (m) return m[0].toLowerCase();
+  }
+  const sp = table.querySelector('.icon-sprite.platinum,.icon-sprite.gold,.icon-sprite.silver,.icon-sprite.bronze');
+  if (sp) return GR.find(g => sp.classList.contains(g));
+  return 'bronze';
+}
+function parseGuide(html) {
+  const doc = new DOMParser().parseFromString(html, 'text/html');
+  const P = {game: '', author: '', platform: '', difficulty: '', playthroughs: '', hours: '', cats: {}, trophies: [], roadmap: [], tips: []};
+  const bc = [...doc.querySelectorAll('a[href]')].find(a => /\/guides\/\d+-[^/?#]+$/.test(a.getAttribute('href')) && a.textContent.trim());
+  if (bc) P.game = bc.textContent.trim();
+  const h = doc.querySelector('#desc-name') || [...doc.querySelectorAll('h1,h2,h3')].find(e => /trophy guide/i.test(e.textContent));
+  if (!P.game && h) P.game = h.textContent.trim().replace(/\s*(trophy\s+)?guide\s*$/i, '').trim();
+  const ta = doc.querySelector('.title-author a[href]');
+  if (ta) P.author = ta.textContent.trim();
+  for (const a of doc.querySelectorAll('a[href*="/guide/"]')) { const m = (a.getAttribute('href') || '').match(/^(?:https:\/\/(?:www\.)?psnprofiles\.com)?(\/guide\/\d+-[a-z0-9-]+)\/?$/i); if (m) { P.url = 'https://psnprofiles.com' + m[1]; break; } }
+  for (const a of doc.querySelectorAll('a[href*="/trophies/"], a[href*="/guides/"]')) { const m = (a.getAttribute('href') || '').match(/\/(?:trophies|guides)\/(\d+-[a-z0-9-]+)\/?$/i); if (m) { P.np = m[1].toLowerCase(); break; } }
+  P.platform = [...new Set([...doc.querySelectorAll('.tag.platform')].map(e => e.textContent.trim()).filter(Boolean))].slice(0, 4).join(' · ');
+  for (const t of doc.querySelectorAll('.overview-info .tag, .overview-info > span')) {
+    const top = t.querySelector('.typo-top'), bot = t.querySelector('.typo-bottom');
+    if (!top || !bot) continue;
+    const k = bot.textContent.trim().toLowerCase(), v = top.textContent.trim();
+    if (k.startsWith('difficult')) P.difficulty = v; else if (k.startsWith('playthrough')) P.playthroughs = v; else if (k.startsWith('hour')) P.hours = v;
+  }
+  for (const tr of doc.querySelectorAll('table.tags tr, .overview table tr')) {
+    const lab = tr.querySelector('.tag'); if (!lab) continue;
+    const ids = [...tr.querySelectorAll('a[href*="#"]')].map(a => decodeURIComponent(a.getAttribute('href').split('#').pop()));
+    if (ids.length) P.cats[lab.textContent.trim().toUpperCase()] = ids;
+  }
+  const inRoad = el => !!el.closest('#roadmapSteps, .roadmap, [id^="roadmapStep"], [id$="-roadmap"]');
+  const byName = new Map();
+  for (const a of doc.querySelectorAll('a[href*="/trophy/"]')) {
+    const name = a.textContent.trim();
+    const table = a.closest('table');
+    if (!name || !table || inRoad(a)) continue;
+    let sec = table; while (sec && !(sec.id && /^\d+-/.test(sec.id))) sec = sec.parentElement;
+    const holder = (sec && (sec.closest('[id^="SectionContainer"]') || sec)) || table.parentElement?.parentElement || table;
+    const td = a.closest('td');
+    let desc = td ? txt(td) : '';
+    if (desc.startsWith(name)) desc = desc.slice(name.length).trim();
+    const rar = (table.querySelector('.typo-top')?.textContent || '').trim();
+    const tagsRaw = [...holder.querySelectorAll('.section-tags .tag, #tags .tag')].map(e => e.textContent.trim().toUpperCase()).filter(Boolean);
+    const fv = holder.querySelector('.fr-view');
+    const t = {id: sec ? sec.id : (byName.size + 1) + '-' + slug(name), name, desc: desc.slice(0, 400), grade: gradeOf(table), rarity: /%/.test(rar) ? rar.replace('.', ',') : '', tagsRaw, text: fv ? txt(fv) : ''};
+    const prev = byName.get(norm(name));
+    if (!prev || (t.text.length > prev.text.length)) byName.set(norm(name), t);
+  }
+  P.trophies = [...byName.values()];
+  const idOf = new Map(P.trophies.map(t => [t.id, t]));
+  for (const [cat, ids] of Object.entries(P.cats)) for (const id of ids) { const t = idOf.get(id); if (t && !t.tagsRaw.includes(cat)) t.tagsRaw.push(cat); }
+  for (const t of P.trophies) t.tags = [...new Set(t.tagsRaw.map(c => CATMAP[c] || c.toLowerCase().replace(/[^a-z]/g, '')).filter(Boolean))];
+  const nameToId = new Map(P.trophies.map(t => [norm(t.name), t.id]));
+  for (const st of [...doc.querySelectorAll('[id^="roadmapStep"]')].filter(e => e.id !== 'roadmapSteps' && !e.querySelector('[id^="roadmapStep"]'))) {
+    const c = st.cloneNode(true);
+    const ids = new Set();
+    for (const a of c.querySelectorAll('a[href]')) {
+      const hr = a.getAttribute('href');
+      if (/#\d+-/.test(hr)) ids.add(decodeURIComponent(hr.split('#').pop()));
+      if (/\/trophy\//.test(hr)) { const id = nameToId.get(norm(a.textContent)); if (id) ids.add(id); }
+    }
+    for (const tb of c.querySelectorAll('table')) if (tb.querySelector('a[href*="/trophy/"]')) tb.remove();
+    const hh = c.querySelector('h1,h2,h3,h4');
+    const title = hh ? hh.textContent.trim() : '';
+    if (hh) hh.remove();
+    P.roadmap.push({title, text: txt(c), ids: [...ids].filter(id => idOf.has(id))});
+  }
+  for (const c of doc.querySelectorAll('[id^="SectionContainer"]')) {
+    if (c.querySelector('a[href*="/trophy/"]') || c.querySelector('.overview-info, [id^="roadmapStep"], #roadmapSteps')) continue;
+    const hh = c.querySelector('h3,h2');
+    const text = txt(c);
+    if (text.length > 40) P.tips.push({title: hh ? hh.textContent.trim() : '', text});
+  }
+  return P;
+}
+function parseProfile(html) {
+  const doc = new DOMParser().parseFromString(html, 'text/html');
+  const R = {psn: '', level: 0, totals: null, games: []};
+  const un = doc.querySelector('.username');
+  if (un) R.psn = un.textContent.trim();
+  if (!R.psn) { const m = (doc.title + ' ' + [...doc.querySelectorAll('h1,h2,h3')].map(e => e.textContent).join(' ')).match(/([A-Za-z0-9_-]{3,16})'s PSN Profile/); if (m) R.psn = m[1]; }
+  const lb = doc.querySelector('.level-box');
+  if (lb) { const m = lb.textContent.match(/\d[\d,.]*/); if (m) R.level = num(m[0].replace(/[.,]/g, '')); }
+  const ul = [...doc.querySelectorAll('ul')].find(u => u.querySelector('li.total') && u.querySelector('li.platinum'));
+  if (ul) {
+    const g = c => num((ul.querySelector('li.' + c)?.textContent || '').replace(/[.,]/g, ''));
+    R.totals = {total: g('total'), platinum: g('platinum'), gold: g('gold'), silver: g('silver'), bronze: g('bronze')};
+  }
+  let rows = [...doc.querySelectorAll('#gamesTable tr')];
+  if (!rows.length) rows = [...new Set([...doc.querySelectorAll('a.title[href*="/trophies/"]')].map(a => a.closest('tr')).filter(Boolean))];
+  for (const tr of rows) {
+    const a = tr.querySelector('a.title') || tr.querySelector('a[href*="/trophies/"]:not(:has(img))');
+    const game = a ? a.textContent.trim() : '';
+    if (!game) continue;
+    const info = [...tr.querySelectorAll('.small-info')].map(e => e.textContent.replace(/\s+/g, ' ').trim());
+    const cnt = {platinum: 0, gold: 0, silver: 0, bronze: 0};
+    const tc = tr.querySelector('.trophy-count');
+    if (tc) for (const sp of tc.querySelectorAll('.icon-sprite')) {
+      const g = GR.find(x => sp.classList.contains(x));
+      if (g) cnt[g] = num(sp.nextElementSibling ? sp.nextElementSibling.textContent : 0);
+    }
+    const plat = !!tr.querySelector('.completion-status [class*="platinum"].earned') || /platinum in/i.test(info.join(' ')) || cnt.platinum > 0;
+    const tm = (info[0] || '').match(/(?:All\s+(\d+)|(\d+)\s+of\s+(\d+))\s+Trophies/i);
+    const earned = tm ? num(tm[1] || tm[2]) : 0;
+    const total = tm ? num(tm[1] || tm[3]) : 0;
+    const platform = [...new Set([...tr.querySelectorAll('.tag.platform')].map(e => e.textContent.trim()).filter(Boolean))].join('/');
+    const npm = ((a && a.getAttribute('href')) || '').match(/\/trophies\/(\d+-[a-z0-9-]+)/i);
+    const pe = [...tr.querySelectorAll('.progress-bar span, .progress-bar')].map(e => e.textContent.trim()).find(x => /^\d{1,3}%$/.test(x));
+    const pct = pe ? Math.min(100, num(pe)) : total ? Math.round(earned / total * 100) : 0;
+    R.games.push({game, platform, date: enDate(info[1] || info.join(' ')), gold: cnt.gold, silver: cnt.silver, bronze: cnt.bronze, earned, total, pct, plat, np: npm ? npm[1].toLowerCase() : ''});
+  }
+  return R;
+}
+
+const lines = t => String(t || '').split(/\r?\n/).map(s => s.replace(/[\t\u00a0]+/g, ' ').trim());
+const isCatLine = l => !!l && l === l.toUpperCase() && l.split(/\s+/).every(w => CATMAP[w]);
+function parseGuideText(t) {
+  const L = lines(t);
+  const P = {game: '', author: '', platform: '', difficulty: '', playthroughs: '', hours: '', cats: {}, trophies: [], roadmap: [], tips: [], text: '', plain: true, url: ''};
+  const tl = L.find(l => /\S\s+(platinum\s+)?trophy guide$/i.test(l) && !l.includes('›') && l !== l.toUpperCase());
+  if (tl) P.game = tl.replace(/\s*(platinum\s+)?trophy guide$/i, '').trim();
+  const by = L.map(l => l.match(/^By\s+([A-Za-z][A-Za-z0-9_-]{2,15})\b/)).find(Boolean);
+  if (by) P.author = by[1];
+  const dm = L.join('\n').match(/(\d+(?:\.\d+)?\/10)\s*\n\s*DIFFICULTY\s*([\d.+-]*)\s*\n\s*PLAYTHROUGHS?\s*([\d.+-]*)\s*\n\s*HOURS/i);
+  if (dm) { P.difficulty = dm[1]; P.playthroughs = dm[2] || ''; P.hours = dm[3] || ''; }
+  const RLAB = /^(common|uncommon|rare|very rare|ultra rare)$/i;
+  const blocks = [];
+  for (let i = 2; i < L.length - 1; i++) if (/^\d+(?:[.,]\d+)?%$/.test(L[i]) && RLAB.test(L[i + 1]) && L[i - 1] && L[i - 2]) blocks.push(i);
+  const byName = new Map();
+  blocks.forEach((i, k) => {
+    const name = L[i - 2], desc = L[i - 1];
+    let end = k + 1 < blocks.length ? blocks[k + 1] - 2 : L.length;
+    if (k + 1 === blocks.length) { const f = L.findIndex((l, n) => n > i && /^(\d[\d,.]*\s+)?comments?$|not affiliated|cookie/i.test(l)); if (f > 0) end = f; }
+    let j = i + 2; const tagsRaw = [];
+    while (j < end && (!L[j] || isCatLine(L[j]))) { if (L[j]) tagsRaw.push(...L[j].split(/\s+/)); j++; }
+    byName.set(norm(name), {name, desc, rarity: L[i].replace('.', ','), tagsRaw, text: L.slice(j, end).filter(Boolean).join('\n').slice(0, 6000), idx: i});
+  });
+  const arr = [...byName.values()].sort((a, b) => a.idx - b.idx);
+  if (!arr.length) return P;
+  const first = arr[0].idx - 2;
+  let start = L.findIndex(l => /^DIFFICULTY/i.test(l)); start = start > 0 ? start - 1 : 0;
+  if (start >= first) start = 0;
+  for (let k = start; k < first; k++) {
+    if (!isCatLine(L[k]) || L[k].includes(' ') || !L[k + 1] || isCatLine(L[k + 1])) continue;
+    const line = ' ' + L[k + 1] + ' ';
+    for (const tr of arr) if (line.includes(' ' + tr.name + ' ') && !tr.tagsRaw.includes(L[k])) tr.tagsRaw.push(L[k]);
+  }
+  P.text = L.slice(start, first).filter(Boolean).join('\n').slice(0, 60000);
+  P.trophies = arr.map((x, n) => ({id: 't' + (n + 1) + '-' + slug(x.name), name: x.name, desc: x.desc.slice(0, 400), grade: /\b(all|every|other)\b.*\btroph/i.test(x.desc) || /platinum/i.test(x.desc) ? 'platinum' : '', rarity: x.rarity, tagsRaw: x.tagsRaw, tags: [...new Set(x.tagsRaw.map(c => CATMAP[c]).filter(Boolean))], text: x.text}));
+  return P;
+}
+function parseProfileText(t) {
+  const L = lines(t);
+  const R = {psn: '', level: 0, totals: null, games: [], plain: true};
+  const ti = L.findIndex(l => /^\d[\d,.]*(\s+\d[\d,.]*){4}$/.test(l));
+  if (ti >= 0) {
+    const n = L[ti].split(/\s+/).map(x => num(x.replace(/[.,]/g, '')));
+    R.totals = {total: n[0], platinum: n[1], gold: n[2], silver: n[3], bronze: n[4]};
+    let k = ti - 1; while (k >= 0 && !L[k]) k--;
+    if (k >= 0 && /^\d[\d,.]*$/.test(L[k])) { R.level = num(L[k].replace(/[.,]/g, '')); k--; while (k >= 0 && !L[k]) k--; }
+    if (k >= 0 && /^[A-Za-z][A-Za-z0-9_-]{2,15}$/.test(L[k])) R.psn = L[k];
+  }
+  if (!R.psn) { const m = String(t).match(/([A-Za-z][A-Za-z0-9_-]{2,15})'s PSN Profile/); if (m) R.psn = m[1]; }
+  const onlyPlat = /COMPLETION \(PLATINUM\)/i.test(t);
+  for (let i = 1; i < L.length; i++) {
+    const m = L[i].match(/^(?:All\s+([\d,]+)|([\d,]+)\s+of\s+([\d,]+))\s+Trophies$/i);
+    if (!m || !L[i - 1]) continue;
+    const dl = L[i + 1] || '';
+    const platform = ((L[i + 2] || '').match(/PS5|PS4|PS3|Vita|VR/gi) || []).map(x => /vita/i.test(x) ? 'Vita' : x.toUpperCase()).join('/');
+    const nums = []; let j = i + 3;
+    for (; j < Math.min(L.length, i + 10) && nums.length < 3; j++) { if (/^\d+$/.test(L[j])) nums.push(num(L[j])); else if (nums.length) break; }
+    const earned = num(m[1] || m[2]), total = num(m[1] || m[3]);
+    let pct = total ? Math.round(earned / total * 100) : 0;
+    for (let k = j; k < Math.min(L.length, j + 3); k++) if (/^\d{1,3}%$/.test(L[k])) { pct = Math.min(100, num(L[k])); break; }
+    R.games.push({game: L[i - 1], platform, date: enDate(dl), gold: nums[0] || 0, silver: nums[1] || 0, bronze: nums[2] || 0, earned, total, pct, plat: /platinum in/i.test(dl) || onlyPlat});
+  }
+  return R;
+}
+/* the user's own trophy list for one game (psnprofiles.com/trophies/<game>/<psn>) */
+function parseEarned(html) {
+  const doc = new DOMParser().parseFromString(html, 'text/html');
+  const R = {items: [], np: ''};
+  let as = [...doc.querySelectorAll('table.zebra a.title[href*="/trophy/"]')];
+  if (!as.length) as = [...doc.querySelectorAll('a.title[href*="/trophy/"]')];
+  const seen = new Map();
+  for (const a of as) {
+    const tr = a.closest('tr'), name = a.textContent.trim();
+    if (!tr || !name) continue;
+    const earned = tr.classList.contains('completed');
+    const k = norm(name);
+    if (seen.has(k)) { if (earned) seen.get(k).earned = true; continue; }
+    const it = {name, earned}; seen.set(k, it); R.items.push(it);
+  }
+  const m = [...doc.querySelectorAll('a[href*="/trophies/"]')].map(a => (a.getAttribute('href') || '').match(/\/trophies\/(\d+-[a-z0-9-]+)/i)).find(Boolean);
+  if (m) R.np = m[1].toLowerCase();
+  return R;
+}
+function parseEarnedText(t) {
+  const L = lines(t), R = {items: [], np: ''};
+  const RLAB = /^(common|uncommon|rare|very rare|ultra rare)$/i, DATE = /^\d{1,2}(st|nd|rd|th)\s+[A-Za-z]{3,9}\s+\d{4}$/, TIME = /^\d{1,2}:\d{2}(:\d{2})?\s*(AM|PM)?$/i;
+  for (let i = 2; i < L.length - 1; i++) {
+    if (!/^\d+(?:[.,]\d+)?%$/.test(L[i]) || !RLAB.test(L[i + 1])) continue;
+    let k = i - 1, earned = false;
+    if (TIME.test(L[k]) && DATE.test(L[k - 1] || '')) { earned = true; k -= 2; }
+    else if (DATE.test(L[k])) { earned = true; k--; }
+    const name = L[k - 1];
+    if (name && L[k]) R.items.push({name, earned});
+  }
+  return R;
+}
+function pasteHint(text, kind) {
+  const t = String(text || '').trim();
+  if (!t) return 'Gli appunti sono vuoti: torna sulla pagina, premi Ctrl+A e Ctrl+C e poi incolla di nuovo qui.';
+  if (/^(https?:\/\/|www\.)\S+$/i.test(t)) return kind === 'guide'
+    ? 'Hai incollato il link, non la pagina. Il link va al passo 1: poi apri la pagina, premi Ctrl+A e Ctrl+C e incolla qui. Oppure usa la ricerca web, che non richiede di copiare niente.'
+    : 'Hai incollato il link, non la pagina. Apri il link, aspetta che la pagina sia caricata, clicca su una parte vuota della pagina, premi Ctrl+A e Ctrl+C e poi incolla qui.';
+  return kind === 'guide'
+    ? `Non trovo i trofei in quello che hai incollato (${t.length.toLocaleString('it-IT')} caratteri). Copia tutta la pagina della guida: clicca su una parte vuota, poi Ctrl+A e Ctrl+C.`
+    : `Non trovo il profilo in quello che hai incollato (${t.length.toLocaleString('it-IT')} caratteri). Copia tutta la pagina del profilo: clicca su una parte vuota, poi Ctrl+A e Ctrl+C.`;
+}
+
+/* ================= totals ================= */
+function totals() {
+  const p = S.profile;
+  if (p && p.totals && (num(p.totals.platinum) || num(p.totals.total))) return {platinum: num(p.totals.platinum), gold: num(p.totals.gold), silver: num(p.totals.silver), bronze: num(p.totals.bronze), total: num(p.totals.total), src: 'profile'};
+  const s = {platinum: S.plats.length, gold: 0, silver: 0, bronze: 0, src: 'list'};
+  for (const x of S.plats) { s.gold += num(x.gold); s.silver += num(x.silver); s.bronze += num(x.bronze); }
+  s.total = s.platinum + s.gold + s.silver + s.bronze;
+  return s;
+}
+const platTotal = p => 1 + num(p.gold) + num(p.silver) + num(p.bronze);
+const platOf = g => g ? S.plats.find(p => (g.np && p.np && p.np === g.np) || norm(p.game) === norm(g.game)) || null : null;
+function gStats(g) {
+  const ts = Array.isArray(g.trophies) ? g.trophies : [];
+  const done = S.prog[g.id] || {};
+  const n = ts.filter(t => done[t.id]).length;
+  return {ts, done, n, tot: ts.length, miss: ts.filter(t => (t.tags || []).includes('missabile')).length, pc: ts.length ? Math.round(n / ts.length * 100) : 0};
+}
+
+/* ================= top bar ================= */
+function renderTop() {
+  const p = S.profile, a = $('#acct');
+  if (p && p.psn) {
+    a.className = 'acct';
+    a.innerHTML = `${avatar(p, 36)}<span><span class="nm">${esc(p.psn)}</span><span class="lv">${p.level ? 'Livello ' + fmtN(p.level) + ' · ' : ''}${cup('platinum', 13)}${fmtN(totals().platinum)}</span></span>`;
+    a.setAttribute('aria-label', 'Account PSN di ' + p.psn);
+  } else {
+    a.className = 'acct off';
+    a.innerHTML = `${ico('user', 18)}<span class="nm">Collega PSN</span>`;
+    a.setAttribute('aria-label', 'Collega il tuo account PSN');
+  }
+}
+
+/* ================= home ================= */
+function renderHome() {
+  const p = S.profile, t = totals();
+  const gs = [...S.guides].map(g => ({g, s: gStats(g), at: (S.prog[g.id] && S.prog[g.id].__at) || g.added || ''}));
+  const doneAll = gs.reduce((a, x) => a + x.s.n, 0);
+  const openMiss = [];
+  for (const {g, s} of gs) for (const tr of s.ts) if ((tr.tags || []).includes('missabile') && !s.done[tr.id]) openMiss.push({g, tr});
+  let head;
+  if (p && p.psn) {
+    head = `<div class="banner dark">${avatar(p, 72)}<div><div class="hi">Ciao, ${esc(p.psn)}</div><div class="sub">${p.level ? 'Livello ' + fmtN(p.level) + ' · ' : ''}${p.updated ? 'profilo aggiornato il ' + esc(fmtDate(p.updated)) : 'profilo collegato'}</div></div>
+      <div class="tots">${GR.map(g => `<div class="t"><b>${fmtN(t[g])}</b><span>${cup(g, 18)}${GNP[g]}</span></div>`).join('')}<div class="t tot"><b>${fmtN(t.total)}</b><span>${t.src === 'profile' ? 'Trofei totali' : 'Trofei nei platini'}</span></div></div></div>`;
+  } else {
+    head = `<div class="banner dark welcome"><div><div class="hi">Benvenuto in Platini</div><p>Collega il tuo account PSN per vedere nome, livello e tutti i tuoi platini. Poi importa una guida da PSNProfiles: l'app la riassume in italiano e ti dice cosa fare prima e cosa non perdere.</p></div>
+      <div class="acts"><a class="btn light" href="#account">${ico('user', 18)}Collega account PSN</a><a class="btn ghostw" href="#importa">${ico('import', 18)}Importa una guida</a></div></div>`;
+  }
+  const recent = [...S.plats].sort((a, b) => String(b.date || '').localeCompare(String(a.date || ''))).slice(0, 6);
+  const active = gs.filter(x => x.s.pc < 100).sort((a, b) => String(b.at).localeCompare(String(a.at))).slice(0, 4);
+  $('#s-home').innerHTML = `${head}
+    <div class="kpis">
+      <div class="card kpi"><b>${fmtN(S.plats.length)}</b><span>Platini in collezione</span></div>
+      <div class="card kpi"><b>${fmtN(S.guides.length)}</b><span>Guide salvate</span></div>
+      <div class="card kpi"><b>${fmtN(doneAll)}</b><span>Trofei spuntati</span></div>
+      <div class="card kpi"><b style="color:${openMiss.length ? 'var(--red)' : 'inherit'}">${fmtN(openMiss.length)}</b><span>Missabili ancora da fare</span></div>
+    </div>
+    <div class="cols">
+      <div class="card"><div class="ch"><h2>Guide in corso</h2><a href="#guide">Tutte le guide</a></div>
+        ${active.length ? `<ul class="rows">${active.map(({g, s}) => `<li><a class="row" href="#g-${encodeURIComponent(g.id)}">${cover(g.game, 52)}<div class="grow"><div class="t1">${esc(g.game)}</div><div class="t2">${s.n} di ${s.tot} trofei · ${s.pc}% · ${s.miss} missabili</div><div class="pbar"><i style="width:${s.pc}%"></i></div></div>${ico('back', 18).replace('M15 5l-7 7 7 7', 'M9 5l7 7-7 7')}</a></li>`).join('')}</ul>`
+        : `<div class="pad mute">Nessuna guida in corso. <a class="link" href="#importa">Importa una guida</a></div>`}
+      </div>
+      <div class="card"><div class="ch"><h2>Missabili da non perdere</h2></div>
+        ${openMiss.length ? `<ul class="rows">${openMiss.slice(0, 6).map(({g, tr}) => `<li><a class="row" href="#g-${encodeURIComponent(g.id)}" data-got="${esc(tr.id)}">${cup(tr.grade, 24)}<div class="grow"><div class="t1">${esc(tr.name)} <span class="small">· ${esc(g.game)}</span></div><div class="t2">${esc(tr.miss || tr.desc || '')}</div></div></a></li>`).join('')}</ul>`
+        : `<div class="pad mute">${S.guides.length ? 'Nessun missabile in sospeso nelle tue guide.' : 'Qui compariranno i trofei missabili delle guide che importi.'}</div>`}
+      </div>
+    </div>
+    <div class="card"><div class="ch"><h2>Ultimi platini</h2><a href="#platini">Vedi tutti</a></div>
+      ${recent.length ? `<ul class="rows">${recent.map(x => `<li><div class="row">${cover(x.game, 52)}<div class="grow"><div class="t1">${esc(x.game)}</div><div class="t2">${[esc(x.platform), x.date ? esc(fmtDate(x.date)) : ''].filter(Boolean).join(' · ')}</div></div><span class="meta">${cup('gold', 16)}${num(x.gold)} ${cup('silver', 16)}${num(x.silver)} ${cup('bronze', 16)}${num(x.bronze)}</span></div></li>`).join('')}</ul>`
+      : `<div class="pad mute">Ancora nessun platino. <a class="link" href="#account">Sincronizzali dal tuo profilo</a></div>`}
+    </div>`;
+}
+
+/* ================= platini ================= */
+function renderPlat() {
+  const ps = S.plats;
+  const sum = {platinum: ps.length, gold: 0, silver: 0, bronze: 0};
+  for (const p of ps) { sum.gold += num(p.gold); sum.silver += num(p.silver); sum.bronze += num(p.bronze); }
+  $('#psum').innerHTML = ps.length ? GR.map(g => `<span>${cup(g, 20)}${fmtN(sum[g])} ${GNP[g].toLowerCase()}</span>`).join('') + `<span class="small">nei giochi platinati</span>` : '';
+  const plats = [...new Set(ps.map(p => p.platform).filter(Boolean))].sort();
+  if (plats.length > 1) $('#pchips').innerHTML = ['tutte', ...plats].map(p => `<button class="chip" type="button" data-plat="${esc(p)}" aria-pressed="${U.plat === p}">${p === 'tutte' ? 'Tutte' : esc(p)}<b>${p === 'tutte' ? ps.length : ps.filter(x => x.platform === p).length}</b></button>`).join('');
+  else { $('#pchips').innerHTML = ''; U.plat = 'tutte'; }
+  const noCov = S.cst && S.pReady ? ps.filter(p => !coverSrc(p.game)) : [];
+  $('#pmsg').innerHTML = S.noDb ? '<div class="note">I dati si salvano solo quando apri l\'app dentro Claude.</div>' : (!S.pReady ? `<div class="note">${S.slow ? 'Non riesco ancora a caricare i dati: controlla la connessione.' : 'Carico i tuoi platini…'}</div>` : '')
+    + (noCov.length ? `<div class="covnote"><span>${noCov.length === 1 ? 'Un gioco è' : noCov.length + ' giochi sono'} ancora senza icona.</span><button class="btn" type="button" id="pcovall">${ico('img', 18)}Aggiungi le icone</button></div>` : '');
+  if (!S.pReady && !ps.length) { $('#pgrid').innerHTML = ''; return; }
+  if (!ps.length) { $('#pgrid').innerHTML = `<div class="empty" style="grid-column:1/-1"><h3>Nessun platino ancora</h3><p>Sincronizzali dal tuo profilo PSNProfiles oppure aggiungili a mano.</p><a class="btn pri" href="#account">Sincronizza dal profilo</a></div>`; return; }
+  const q = U.pq.trim().toLowerCase();
+  const list = ps.filter(p => (U.plat === 'tutte' || p.platform === U.plat) && (!q || String(p.game || '').toLowerCase().includes(q)));
+  const by = {
+    recenti: (a, b) => String(b.date || '').localeCompare(String(a.date || '')) || String(a.game).localeCompare(String(b.game), 'it'),
+    az: (a, b) => String(a.game).localeCompare(String(b.game), 'it'),
+    trofei: (a, b) => platTotal(b) - platTotal(a) || String(a.game).localeCompare(String(b.game), 'it')
+  };
+  list.sort(by[U.sort] || by.recenti);
+  if (!list.length) { $('#pgrid').innerHTML = `<div class="empty" style="grid-column:1/-1"><h3>Nessun risultato</h3><p>Nessun platino corrisponde alla ricerca.</p></div>`; return; }
+  $('#pgrid').innerHTML = list.map(p => `<article class="card pc">${covBox(p.game)}<div class="pbody">
+      <div><h3>${esc(p.game)}</h3><div class="meta">${p.platform ? `<span class="badge">${esc(p.platform)}</span>` : ''}${p.date ? `<span>${esc(fmtDate(p.date))}</span>` : ''}</div></div>
+      <div class="counts">${GR.map(g => `<div class="cnt">${cup(g, 24)}${g === 'platinum' ? 1 : num(p[g])}<small>${GN[g]}</small></div>`).join('')}</div>
+      <footer><span class="small">${platTotal(p)} trofei${p.total && num(p.total) > platTotal(p) ? ' su ' + num(p.total) : ''}</span><button class="link" type="button" data-edit="${esc(p.id)}">Modifica</button></footer>
+    </div></article>`).join('');
+}
+function platForm(p) {
+  const isNew = !p;
+  p = p || {game: '', platform: 'PS5', gold: 0, silver: 0, bronze: 0, date: today()};
+  const opts = ['PS5', 'PS4', 'PS3', 'PS Vita'];
+  if (p.platform && !opts.includes(p.platform)) opts.push(p.platform);
+  const dlg = $('#dlg');
+  dlg.innerHTML = `<form method="dialog" id="pf">
+    <h2>${isNew ? 'Nuovo platino' : 'Modifica platino'}</h2>
+    <label>Gioco<input type="text" name="game" required maxlength="120" value="${esc(p.game)}"></label>
+    <div class="f2"><label>Piattaforma<select name="platform">${opts.map(o => `<option ${o === p.platform ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select></label>
+    <label>Data<input type="date" name="date" value="${esc(p.date || '')}"></label></div>
+    <div class="f3">${['gold', 'silver', 'bronze'].map(g => `<label><span>${cup(g, 16)} ${GN[g]}</span><input type="number" name="${g}" min="0" max="999" inputmode="numeric" value="${num(p[g])}"></label>`).join('')}</div>
+    <p class="small" style="margin:0">Il platino conta sempre 1.</p>
+    <div class="acts">${isNew ? '' : '<button class="btn danger" type="button" id="pdel">Elimina</button><span class="sp"></span>'}
+      <button class="btn" type="button" id="pcancel">Annulla</button><button class="btn pri" type="submit">Salva</button></div>
+  </form>`;
+  dlg.showModal();
+  $('#pcancel').onclick = () => dlg.close();
+  if (!isNew) $('#pdel').onclick = () => confirmBox(`Eliminare ${p.game} dai platini?`, 'Elimina', async () => {
+    try { await S.st.doc('platinums/' + p.id).delete(); toast('Platino eliminato'); } catch (e) { toast('Non riesco a eliminarlo adesso.'); }
+  });
+  $('#pf').onsubmit = async e => {
+    e.preventDefault();
+    if (!S.st) { toast('Non riesco a salvare: apri l\'app dentro Claude.'); return; }
+    const f = new FormData(e.target);
+    const data = {game: String(f.get('game')).trim(), platform: String(f.get('platform')), date: String(f.get('date') || ''), gold: num(f.get('gold')), silver: num(f.get('silver')), bronze: num(f.get('bronze'))};
+    if (!data.game) return;
+    let id = p.id;
+    if (!id) { const base = slug(data.game + '-' + data.platform); id = base; let i = 2; while (S.plats.some(x => x.id === id)) id = base + '-' + i++; }
+    const keep = isNew ? {} : Object.fromEntries(Object.entries(p).filter(([k]) => !['id', ...Object.keys(data)].includes(k)));
+    const btn = e.target.querySelector('[type=submit]'); btn.disabled = true;
+    try { await S.st.doc('platinums/' + id).set({...keep, ...data}); dlg.close(); toast('Salvato'); }
+    catch (err) { btn.disabled = false; toast(err && err.code === 'quota_exceeded' ? 'Spazio esaurito nel database.' : 'Non riesco a salvare adesso, riprova.'); }
+  };
+}
+function confirmBox(text, label, fn) {
+  const dlg = $('#dlg');
+  dlg.innerHTML = `<form method="dialog" id="cf"><h2>Sei sicuro?</h2><p style="margin:0">${esc(text)}</p>
+    <div class="acts"><button class="btn" type="button" id="cno">Annulla</button><button class="btn pri" type="submit">${esc(label)}</button></div></form>`;
+  if (!dlg.open) dlg.showModal();
+  $('#cno').onclick = () => dlg.close();
+  $('#cf').onsubmit = async e => { e.preventDefault(); dlg.close(); await fn(); };
+}
+
+/* ================= guide library ================= */
+function renderGuides() {
+  const head = `<div class="ph"><div><h2>Guide</h2><p>Le tue guide al platino, riassunte in italiano.</p></div><a class="btn pri" href="#importa">${ico('import', 18)}Importa guida</a></div>`;
+  let body;
+  if (S.noDb) body = '<div class="note">Le guide si caricano solo quando apri l\'app dentro Claude.</div>';
+  else if (!S.gReady && !S.guides.length) body = `<div class="note">${S.slow ? 'Non riesco ancora a caricare le guide.' : 'Carico le guide…'}</div>`;
+  else if (!S.guides.length) body = `<div class="empty"><h3>Nessuna guida</h3><p>Incolla il link di una guida PSNProfiles e l'app la prepara per te.</p><a class="btn pri" href="#importa">Importa la prima guida</a></div>`;
+  else {
+    const gs = [...S.guides].sort((a, b) => String(b.added || '').localeCompare(String(a.added || '')) || String(a.game).localeCompare(String(b.game), 'it'));
+    body = `<div class="glist">${gs.map(g => { const s = gStats(g); return `<a class="card gc" href="#g-${encodeURIComponent(g.id)}">
+      <header>${cover(g.game, 64)}<div><h3>${esc(g.game)}</h3><div class="meta">${g.platform ? `<span class="badge">${esc(g.platform)}</span>` : ''}${platOf(g) ? `<span class="badge ok">${cup('platinum', 14)} Platinato</span>` : ''}${g.source === 'web' ? '<span class="badge acc">Ricerca web</span>' : ''}${g.example ? '<span class="badge">Esempio</span>' : ''}</div></div></header>
+      <div class="meta">${g.difficulty ? `<span>Difficoltà ${esc(g.difficulty)}</span>` : ''}${g.hours ? `<span>· ${esc(g.hours)} ore</span>` : ''}${s.miss ? `<span class="badge red">${s.miss} missabili</span>` : ''}</div>
+      <div><div class="pbar"><i style="width:${s.pc}%"></i></div><div class="small" style="margin-top:6px">${s.n} di ${s.tot} trofei ottenuti · ${s.pc}%</div></div></a>`; }).join('')}</div>`;
+  }
+  $('#s-guide').innerHTML = head + body;
+}
+
+/* ================= guide detail ================= */
+const curGuide = () => S.guides.find(g => g.id === U.gid);
+function firstSet(g) { const s = new Set(); for (const f of g.first || []) for (const t of f.t || []) s.add(t); return s; }
+function renderDetail() {
+  const g = curGuide();
+  $('#ttitle').textContent = g ? g.game : 'Guida';
+  if (!g) { $('#s-detail').innerHTML = `<div class="empty"><h3>${S.gReady ? 'Guida non trovata' : 'Carico la guida…'}</h3>${S.gReady ? '<a class="btn" href="#guide">Torna alle guide</a>' : ''}</div>`; return; }
+  const s = gStats(g);
+  $('#s-detail').innerHTML = `<div class="card dhead">
+      <div class="dtop">${covBox(g.game, 120)}<div><h2>${esc(g.game)}</h2><div class="meta" style="margin-top:6px">${g.platform ? `<span class="badge">${esc(g.platform)}</span>` : ''}${platOf(g) ? `<span class="badge ok">${cup('platinum', 14)} Platinato</span>` : ''}${g.source === 'web' ? '<span class="badge acc">Creata da ricerca web</span>' : ''}${g.author ? `<span>Guida di ${esc(g.author)} su PSNProfiles</span>` : ''}${g.added ? `<span>· aggiunta il ${esc(fmtDate(g.added))}</span>` : ''}</div></div></div>
+      <div class="stats">
+        ${g.difficulty ? `<div class="stat"><b>${esc(g.difficulty)}</b><span>Difficoltà</span></div>` : ''}
+        ${g.playthroughs ? `<div class="stat"><b>${esc(g.playthroughs)}</b><span>Partite</span></div>` : ''}
+        ${g.hours ? `<div class="stat"><b>${esc(g.hours)}</b><span>Ore circa</span></div>` : ''}
+        <div class="stat ${s.miss ? 'warn' : ''}"><b>${s.miss}</b><span>Missabili</span></div>
+      </div>
+      <div class="prog" id="dprog"></div>
+      ${S.st ? `<div class="acts" style="justify-content:flex-start"><button class="btn" type="button" id="dearn">${ico('check', 18)}Segna i trofei che ho già</button></div>` : ''}
+    </div>
+    <div class="tabs2" role="tablist">
+      ${[['panoramica', 'Panoramica'], ['marcia', 'Tabella di marcia'], ['trofei', `Trofei (${s.tot})`]].map(([k, l]) => `<button type="button" role="tab" data-dtab="${k}" aria-selected="${U.dtab === k}">${l}</button>`).join('')}
+    </div>
+    <div id="dpanel"></div>`;
+  renderPanel();
+  updateProg();
+}
+function renderPanel() {
+  const g = curGuide(); if (!g) return;
+  const s = gStats(g);
+  const tmap = Object.fromEntries(s.ts.map(t => [t.id, t]));
+  const tl = id => { const t = tmap[id]; return t ? `<button class="tlink" type="button" data-go="${esc(id)}">${cup(t.grade, 16)}${esc(t.name)}</button>` : ''; };
+  const url = safeUrl(g.url);
+  const footer = `<div class="foot">${url ? `<a class="btn" href="${esc(url)}" target="_blank" rel="noopener">${ico('ext', 18)}Guida originale</a>` : '<span></span>'}<button class="btn danger" type="button" id="gdel">Elimina guida</button></div>`;
+  let h = '';
+  if (U.dtab === 'panoramica') {
+    const miss = s.ts.filter(t => (t.tags || []).includes('missabile'));
+    const srcs = (g.sources || []).map(safeUrl).filter(Boolean);
+    h = `${g.example ? '<div class="note">Guida d\'esempio: puoi eliminarla in fondo alla pagina.</div>' : ''}
+      ${g.source === 'web' ? '<div class="note">Questa guida è stata creata da Claude cercando sul web: controlla i dettagli importanti nella guida originale.</div>' : ''}
+      ${g.source === 'text' ? '<div class="note">Guida letta dal testo copiato: il grado dei trofei (oro, argento, bronzo) l\'ha indicato Claude e potrebbe non essere esatto.</div>' : ''}
+      ${g.intro ? `<p class="intro">${nl(g.intro)}</p>` : ''}
+      <div class="two sec">
+        <div><h3>Da fare prima di tutto</h3><p class="lead">In quest'ordine, prima di andare avanti nel gioco.</p>
+          ${(g.first || []).length ? `<ol class="steps">${g.first.map(f => `<li class="card"><div><h4>${esc(f.title)}</h4><p>${nl(f.why)}</p><div class="tlinks">${(f.t || []).map(tl).join('')}</div></div></li>`).join('')}</ol>` : '<p class="mute">Niente di particolare da fare subito.</p>'}</div>
+        <div><h3>Attenzione: missabili</h3><p class="lead">${miss.length ? `${miss.length === 1 ? 'Un trofeo che puoi perdere' : miss.length + ' trofei che puoi perdere'} per sempre in questa partita.` : 'Nessun trofeo missabile.'}</p>
+          <ul class="miss" id="dmiss">${miss.map(t => `<li data-row="${esc(t.id)}">${tl(t.id)}<p>${nl(t.miss || t.tip || '')}</p></li>`).join('')}</ul></div>
+      </div>
+      ${(g.notes || []).length ? `<div class="sec"><h3>Consigli generali</h3><ul class="notes" style="margin-top:10px">${g.notes.map(n => `<li>${nl(n)}</li>`).join('')}</ul></div>` : ''}
+      ${srcs.length ? `<div class="sec"><h3>Fonti</h3><ul class="notes" style="margin-top:10px">${srcs.slice(0, 8).map(u => `<li><a href="${esc(u)}" target="_blank" rel="noopener">${esc(u.replace(/^https:\/\//, '').slice(0, 80))}</a></li>`).join('')}</ul></div>` : ''}
+      ${footer}`;
+  } else if (U.dtab === 'marcia') {
+    h = (g.roadmap || []).length ? `<p class="lead">Le fasi consigliate, una dopo l'altra.</p><ol class="road">${g.roadmap.map((r, i) => `<li><div class="n">${i + 1}</div><div><h4>${esc(r.title)}</h4>${String(r.text || '').split('\n').filter(Boolean).map(p => `<p>${esc(p)}</p>`).join('')}${(r.t || []).length ? `<div class="tlinks">${r.t.map(tl).join('')}</div>` : ''}</div></li>`).join('')}</ol>${footer}` : `<div class="empty"><p>Questa guida non ha una tabella di marcia.</p></div>`;
+  } else {
+    const present = new Set(s.ts.flatMap(t => t.tags || []));
+    const filters = [['tutti', 'Tutti'], ['first', 'Da fare prima'], ...Object.keys(TG).filter(k => present.has(k)).map(k => [k, TGF[k] || TG[k]])];
+    h = `<div class="bar"><div class="grow"><input type="search" id="tq" placeholder="Cerca un trofeo" aria-label="Cerca un trofeo" value="${esc(U.tq)}"></div>
+        <button class="chip" type="button" id="thide" aria-pressed="${U.hide}">Nascondi ottenuti</button></div>
+      <div class="chips" id="tchips">${filters.map(([k, l]) => `<button class="chip" type="button" data-f="${esc(k)}" aria-pressed="${U.f === k}">${esc(l)}</button>`).join('')}</div>
+      <div id="tnote"></div><ul class="tl card" id="tlist"></ul>${footer}`;
+  }
+  $('#dpanel').innerHTML = h;
+  if (U.dtab === 'trofei') renderTList();
+  updateProg();
+}
+function renderTList() {
+  const g = curGuide(); if (!g || !$('#tlist')) return;
+  const s = gStats(g), fs = firstSet(g), q = U.tq.trim().toLowerCase();
+  const list = s.ts.filter(t => {
+    if (U.f === 'first' && !fs.has(t.id)) return false;
+    if (U.f !== 'tutti' && U.f !== 'first' && !(t.tags || []).includes(U.f)) return false;
+    if (U.hide && s.done[t.id]) return false;
+    if (q && !(String(t.name) + ' ' + String(t.desc)).toLowerCase().includes(q)) return false;
+    return true;
+  });
+  const base = g.source === 'web' ? '' : safeUrl(g.url);
+  const anchor = id => g.source === 'text' ? base : base + '#' + encodeURIComponent(id);
+  $('#tlist').innerHTML = list.length ? list.map(t => {
+    const open = U.open.has(t.id);
+    const tags = [...(fs.has(t.id) ? ['<span class="tag first">Da fare prima</span>'] : []), ...(t.tags || []).map(k => `<span class="tag ${esc(k)}">${esc(TG[k] || k)}</span>`)].join('');
+    return `<li class="tr${s.done[t.id] ? ' done' : ''}" id="t-${esc(t.id)}">
+      <div class="trr"><label class="chk" title="Ottenuto"><input type="checkbox" data-t="${esc(t.id)}" ${s.done[t.id] ? 'checked' : ''} ${S.progLive ? '' : 'disabled'} aria-label="Ottenuto: ${esc(t.name)}"></label>
+      <button class="trh" type="button" data-open="${esc(t.id)}" aria-expanded="${open}">${cup(t.grade, 26)}<span><span class="tname">${esc(t.name)}</span><br><span class="tdesc">${esc(t.desc)}</span>${tags ? `<span class="tags">${tags}</span>` : ''}</span><span class="rar">${t.rarity ? `<b>${esc(t.rarity)}</b>rarità` : ''}</span></button></div>
+      <div class="trb" ${open ? '' : 'hidden'}>
+        ${t.miss ? `<div class="warnbox"><strong>Missabile:</strong> ${nl(t.miss)}</div>` : ''}
+        ${t.tip ? `<p>${nl(t.tip)}</p>` : '<p class="mute">Nessun consiglio per questo trofeo.</p>'}
+        ${base ? `<a class="link" href="${esc(anchor(t.id))}" target="_blank" rel="noopener">Nella guida originale ${ico('ext', 15)}</a>` : ''}
+      </div></li>`;
+  }).join('') : '<li class="tr" style="padding:18px;color:var(--mute)">Nessun trofeo con questi filtri.</li>';
+  $('#tnote').innerHTML = S.progLive || S.noDb ? '' : '<p class="small">Le caselle si attivano appena carico i tuoi progressi.</p>';
+}
+function updateProg() {
+  if (U.view !== 'detail') return;
+  const g = curGuide(); if (!g || !$('#dprog')) return;
+  const s = gStats(g);
+  const per = GR.map(gr => { const all = s.ts.filter(t => t.grade === gr); return all.length ? `<span class="pg">${cup(gr, 18)}${all.filter(t => s.done[t.id]).length}/${all.length}</span>` : ''; }).join('');
+  $('#dprog').innerHTML = `<div class="line"><span><span class="big">${s.n}/${s.tot}</span>trofei ottenuti · ${s.pc}%</span>${per}</div><div class="pbar"><i style="width:${s.pc}%"></i></div>`;
+  for (const el of $$('#tlist [data-t]')) { const on = !!s.done[el.dataset.t]; el.checked = on; el.disabled = !S.progLive; el.closest('.tr').classList.toggle('done', on); }
+  for (const el of $$('#dpanel .tlink[data-go]')) el.classList.toggle('done', !!s.done[el.dataset.go]);
+  for (const el of $$('#dmiss li')) el.classList.toggle('done', !!s.done[el.dataset.row]);
+  if (S.progLive && $('#tnote')) $('#tnote').innerHTML = '';
+}
+async function saveProg(gid) {
+  if (W[gid]) { W[gid].again = true; return; }
+  W[gid] = {again: false};
+  try {
+    do { W[gid].again = false; await S.st.doc('progress/' + gid).set({done: {...(S.prog[gid] || {})}, at: new Date().toISOString()}); } while (W[gid].again);
+  } catch (e) { toast('Non riesco a salvare i progressi adesso.'); }
+  finally { delete W[gid]; }
+}
+function goTrophy(id) {
+  U.f = 'tutti'; U.hide = false; U.tq = ''; U.open.add(id);
+  if (U.dtab !== 'trofei') { U.dtab = 'trofei'; for (const b of $$('[data-dtab]')) b.setAttribute('aria-selected', String(b.dataset.dtab === 'trofei')); renderPanel(); }
+  else { if ($('#tq')) $('#tq').value = ''; if ($('#thide')) $('#thide').setAttribute('aria-pressed', 'false'); for (const c of $$('#tchips .chip')) c.setAttribute('aria-pressed', String(c.dataset.f === 'tutti')); renderTList(); updateProg(); }
+  const row = document.getElementById('t-' + id);
+  if (row) { row.scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center'}); row.classList.remove('flash'); void row.offsetWidth; row.classList.add('flash'); }
+}
+
+/* ================= covers dialog ================= */
+const CV = {list: [], i: 0, busy: false};
+function npOf(game) { const k = norm(game); const x = S.plats.find(p => p.np && norm(p.game) === k) || S.guides.find(g => g.np && norm(g.game) === k) || (S.games || []).find(g => g.np && norm(g.g) === k); return x && NPRX.test(x.np) ? x.np : ''; }
+const cvMsg = (m, err) => { const el = $('#cmsg'); if (el) el.innerHTML = m ? `<div class="note ${err ? 'err' : ''}" style="margin:0">${esc(m)}</div>` : ''; };
+function coverDlg(list, i = 0) {
+  if (!list.length) return;
+  CV.list = list; CV.i = Math.min(i, list.length - 1); CV.busy = false;
+  const game = list[CV.i], has = !!coverSrc(game), q = encodeURIComponent(game), np = npOf(game);
+  const pp = np ? 'https://psnprofiles.com/trophies/' + np : 'https://psnprofiles.com/search/games?q=' + q;
+  const dlg = $('#dlg');
+  dlg.innerHTML = `<form method="dialog" id="cvf">
+    <div><h2>Icona del gioco</h2><p class="small" style="margin:2px 0 0">${esc(game)}${list.length > 1 ? ` · ${CV.i + 1} di ${list.length}` : ''}</p></div>
+    <div class="cvrow"><div id="cprev">${cover(game)}</div>
+      <ol class="how"><li>Apri l'icona <a class="link" href="${esc(pp)}" target="_blank" rel="noopener">su PSNProfiles ${ico('ext', 14)}</a> oppure <a class="link" href="https://www.google.com/search?tbm=isch&amp;q=${q}%20PlayStation%20icon" target="_blank" rel="noopener">su Google ${ico('ext', 14)}</a>.</li><li>Fai clic con il tasto destro sull'immagine e scegli <b>Copia immagine</b>.</li><li>Torna qui, clicca nel riquadro e premi <b>Ctrl+V</b>.</li></ol></div>
+    <textarea class="paste" id="cpaste" placeholder="Clicca qui e premi Ctrl+V, oppure trascina qui un'immagine" aria-label="Incolla qui l'icona di ${esc(game)}"></textarea>
+    <div id="cmsg"></div>
+    <div class="acts"><button class="btn" type="button" id="cfile">Scegli un file</button><input type="file" id="cfin" accept="image/png,image/jpeg,image/webp,image/gif" hidden>${has ? '<button class="btn danger" type="button" id="cdel">Rimuovi</button>' : ''}<span class="sp"></span>${CV.i < list.length - 1 ? '<button class="btn" type="button" id="cskip">Salta</button>' : ''}<button class="btn pri" type="submit">Fine</button></div>
+  </form>`;
+  if (!dlg.open) dlg.showModal();
+  $('#cvf').onsubmit = e => { e.preventDefault(); dlg.close(); };
+}
+async function shrinkImg(blob, max) {
+  const url = URL.createObjectURL(blob);
+  try {
+    const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = url; });
+    const w = img.naturalWidth, h = img.naturalHeight;
+    if (!w || !h) throw new Error('empty');
+    const k = Math.min(1, max / Math.max(w, h));
+    const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w * k)); c.height = Math.max(1, Math.round(h * k));
+    const x = c.getContext('2d'); x.fillStyle = '#10141d'; x.fillRect(0, 0, c.width, c.height); x.drawImage(img, 0, 0, c.width, c.height);
+    return c;
+  } finally { URL.revokeObjectURL(url); }
+}
+async function saveCover(file) {
+  const game = CV.list[CV.i];
+  if (!game || CV.busy) return;
+  if (!S.cst) { cvMsg('Non riesco a salvare: apri l\'app dentro Claude.', true); return; }
+  if (!file || !/^image\//.test(file.type || '')) { cvMsg('Questo non è un\'immagine. Fai clic con il tasto destro sull\'icona e scegli «Copia immagine».', true); return; }
+  CV.busy = true; cvMsg('Salvo l\'icona…');
+  const key = ckey(game), old = S.covers[key];
+  try {
+    const data = {game: String(game).slice(0, 120), at: new Date().toISOString()};
+    if (S.assets) {
+      const c = await shrinkImg(file, 600);
+      const b = await new Promise((res, rej) => c.toBlob(x => x ? res(x) : rej(new Error('blob')), 'image/jpeg', .86));
+      const up = await S.assets.upload(b);
+      data.asset = String(up.id);
+      if (typeof up.url === 'string' && /^\/_blob\//.test(up.url)) data.url = up.url;
+    } else {
+      const c = await shrinkImg(file, 360);
+      data.src = c.toDataURL('image/jpeg', .82);
+      if (data.src.length > 180000) data.src = c.toDataURL('image/jpeg', .6);
+    }
+    await S.cst.doc('covers/' + key).set(data);
+    S.covers[key] = data;
+    if (old && old.asset && old.asset !== data.asset && S.assets) S.assets.delete(old.asset).catch(() => {});
+    refreshCovers(); if (U.view !== 'detail') render();
+    CV.busy = false;
+    if (CV.i < CV.list.length - 1) { coverDlg(CV.list, CV.i + 1); toast('Icona salvata: ' + game); }
+    else { $('#dlg').close(); toast('Icona salvata'); }
+  } catch (e) {
+    CV.busy = false;
+    cvMsg(e && e.code === 'quota_exceeded' ? 'Spazio esaurito.' : e && e.code === 'unsupported_type' ? String(e.message || 'Tipo di file non supportato.') : 'Non riesco a usare questa immagine. Prova a copiarla di nuovo o scegli un file.', true);
+  }
+}
+async function removeCover(game) {
+  const key = ckey(game), old = S.covers[key];
+  try {
+    await S.cst.doc('covers/' + key).delete();
+    delete S.covers[key];
+    if (old && old.asset && S.assets) S.assets.delete(old.asset).catch(() => {});
+    refreshCovers(); if (U.view !== 'detail') render();
+    toast('Icona rimossa');
+  } catch (e) { toast('Non riesco a rimuoverla adesso.'); }
+}
+
+/* ================= trophies already earned ================= */
+const emsg = (m, kind) => { const el = $('#emsg'); if (el) el.innerHTML = m ? `<div class="note ${kind || ''}" style="margin:0">${esc(m)}</div>` : ''; };
+function markIds(gid, ids) {
+  if (!ids.length) return;
+  S.prog[gid] = {...(S.prog[gid] || {}), ...Object.fromEntries(ids.map(i => [i, true]))};
+  updateProg(); if (U.view === 'detail' && U.dtab === 'trofei') renderTList();
+  saveProg(gid);
+}
+const baseIds = g => (g.trophies || []).filter(t => !(t.tags || []).includes('dlc')).map(t => t.id);
+function earnDlg() {
+  const g = curGuide(); if (!g) return;
+  const p = S.profile, pl = platOf(g), np = NPRX.test(g.np || '') ? g.np : (pl && NPRX.test(pl.np || '') ? pl.np : npOf(g.game));
+  const dlc = (g.trophies || []).length - baseIds(g).length;
+  const link = p && p.psn ? (np ? `https://psnprofiles.com/trophies/${np}/${encodeURIComponent(p.psn)}` : `https://psnprofiles.com/${encodeURIComponent(p.psn)}?search=${encodeURIComponent(g.game)}`) : '';
+  const dlg = $('#dlg');
+  dlg.innerHTML = `<form method="dialog" id="ef">
+    <div><h2>Trofei che hai già</h2><p class="small" style="margin:2px 0 0">${esc(g.game)}</p></div>
+    ${pl ? `<div class="okbox"><div><b>Hai già il platino di questo gioco.</b> Puoi segnare subito tutti i trofei come ottenuti${dlc ? ` (tranne ${dlc === 1 ? 'quello' : 'i ' + dlc} dei DLC)` : ''}.</div><button class="btn pri" type="button" id="eall">${cup('platinum', 18)}Segna tutti come ottenuti</button></div>` : ''}
+    <p style="margin:0">${pl ? 'Oppure l\'app spunta' : 'L\'app spunta'} esattamente quelli che hai, leggendoli dalla tua pagina dei trofei su PSNProfiles:</p>
+    <ol class="how">${link ? `<li><a class="link" href="${esc(link)}" target="_blank" rel="noopener">${np ? 'Apri i tuoi trofei di questo gioco' : 'Cerca il gioco nel tuo profilo e aprilo'} ${ico('ext', 14)}</a></li>` : `<li>Apri su PSNProfiles la pagina dei trofei di questo gioco con il tuo nome (per non doverla cercare, <a class="link" href="#account">collega il tuo account</a>).</li>`}<li>Clicca su una parte vuota della pagina, premi <b>Ctrl+A</b> e poi <b>Ctrl+C</b>.</li><li>Torna qui, clicca nel riquadro e premi <b>Ctrl+V</b>.</li></ol>
+    <textarea class="paste" id="epaste" placeholder="Clicca qui e premi Ctrl+V" aria-label="Incolla qui la pagina dei tuoi trofei"></textarea>
+    <div id="emsg"></div>
+    <div class="acts"><button class="btn pri" type="submit">Chiudi</button></div>
+  </form>`;
+  if (!dlg.open) dlg.showModal();
+  $('#ef').onsubmit = e => { e.preventDefault(); dlg.close(); };
+}
+function earnPaste(html, text) {
+  const g = curGuide(); if (!g) return;
+  const tryP = f => { try { return f(); } catch (x) { return null; } };
+  let R = html ? tryP(() => parseEarned(html)) : null;
+  if (!(R && R.items.length) && text) { const Q = tryP(() => parseEarnedText(text)); if (Q && Q.items.length) R = Q; }
+  if (!R || !R.items.length) { emsg(/^(https?:\/\/|www\.)\S+$/i.test(String(text || '').trim()) ? 'Hai incollato il link, non la pagina: apri il link, premi Ctrl+A e Ctrl+C e incolla qui.' : 'Non trovo trofei in quello che hai incollato. Apri la pagina dei tuoi trofei di questo gioco, clicca su una parte vuota, premi Ctrl+A e Ctrl+C.', 'err'); return; }
+  const ids = new Map((g.trophies || []).map(t => [norm(t.name), t.id]));
+  const match = R.items.filter(x => ids.has(norm(x.name))).length;
+  const earned = R.items.filter(x => x.earned);
+  if (match < Math.min(3, R.items.length)) { emsg(`Questi trofei non sono di ${g.game}: controlla di aver aperto il gioco giusto.`, 'err'); return; }
+  if (!earned.length) { emsg('In questa pagina non risulta nessun trofeo ottenuto. Apri la pagina che ha il tuo nome alla fine dell\'indirizzo, non quella generale del gioco.', 'err'); return; }
+  const got = [...new Set(earned.map(x => ids.get(norm(x.name))).filter(Boolean))];
+  const before = Object.keys(S.prog[g.id] || {}).length;
+  markIds(g.id, got);
+  const now = Object.keys(S.prog[g.id] || {}).length;
+  const nw = now - before, out = earned.length - got.length;
+  emsg(`Fatto: hai ${earned.length} ${earned.length === 1 ? 'trofeo' : 'trofei'} su ${R.items.length} e li ho segnati come ottenuti${nw > 0 ? ` (${nw} ${nw === 1 ? 'nuovo' : 'nuovi'})` : ''}.${out > 0 ? ` ${out === 1 ? 'Uno non è' : out + ' non sono'} nella guida: di solito sono trofei dei DLC.` : ''}`, 'ok');
+}
+
+/* ================= import ================= */
+function guideFromUrl(u) {
+  const m = String(u).match(/^https:\/\/(?:www\.)?psnprofiles\.com\/guide\/(\d+)-([a-z0-9-]+)/i);
+  if (!m) return null;
+  const s = m[2].toLowerCase().replace(/-(platinum-)?(trophy-)?(guide|roadmap)$/, '').replace(/-trophy$/, '');
+  return {id: s || 'guida-' + m[1], game: s.split('-').map(w => w ? w[0].toUpperCase() + w.slice(1) : '').join(' ')};
+}
+function impInfo(v = IMP.url) {
+  v = String(v || '').trim();
+  const u = guideFromUrl(v);
+  if (u) return {...u, url: v, byName: false};
+  if (v.length < 2 || /^(https?:|www\.)|\.com\b|\//i.test(v)) return null;
+  return {id: slug(v), game: v.slice(0, 120), url: '', byName: true};
+}
+function infoHTML(info) {
+  const P = IMP.parsed;
+  if (info) {
+    const exists = S.guides.some(g => g.id === info.id);
+    return `Gioco: <b>${esc(P && P.game ? P.game : info.game)}</b>${info.byName ? (IMP.mode === 'web' ? ' · Claude cercherà la guida sul web' : ' · cerca la guida su PSNProfiles e copiala qui sotto') : ''}${exists ? ' · esiste già: verrà aggiornata e le tue spunte restano' : ''}`;
+  }
+  if (!IMP.url) return 'Incolla il link della guida PSNProfiles oppure scrivi solo il nome del gioco.';
+  return 'Questo link non è una guida PSNProfiles. Usa un link del tipo https://psnprofiles.com/guide/12345-nome-gioco-trophy-guide, oppure scrivi solo il nome del gioco.';
+}
+function renderImport() {
+  const info = impInfo();
+  const running = IMP.state === 'running';
+  const P = IMP.parsed;
+  const cnt = P ? GR.map(g => [g, P.trophies.filter(t => t.grade === g).length]).filter(x => x[1]) : [];
+  const ready = IMP.mode === 'paste' ? !!(P && P.trophies.length) : !!info;
+  const search = info ? (info.byName ? 'https://psnprofiles.com/search/guides?q=' + encodeURIComponent(info.game) : safeUrl(info.url)) : '';
+  $('#s-importa').innerHTML = `<div class="ph"><div><h2>Importa una guida</h2><p>Scrivi il nome del gioco o incolla il link di una guida PSNProfiles: l'app la riassume in italiano con Claude e la salva tra le tue guide.</p></div></div>
+    ${S.smReady && !S.sample ? (S.inClaude ? '<div class="note err"><b>Per tradurre devi accedere a Claude.</b> La traduzione la fa Claude con il tuo account, non con quello di chi ti ha mandato il link. Premi «Accedi» in alto a destra, entra o crea un account, poi riapri questo link e torna qui.</div>' : '<div class="note err"><b>Su questo sito la traduzione non c\'è.</b> Le guide le traduce Claude, e funziona solo quando apri Platini dentro Claude. Qui puoi usare tutto il resto: platini, icone, account PSN e giochi oltre il 50%.</div>') : ''}
+    <div class="steps3">
+      <div class="card st"><h3><span class="n">1</span>Gioco o link della guida</h3>
+        <input type="text" id="iurl" placeholder="Es. Elden Ring, oppure https://psnprofiles.com/guide/..." value="${esc(IMP.url)}" ${running ? 'disabled' : ''} autocomplete="off" aria-label="Nome del gioco o link della guida PSNProfiles">
+        <div class="small" id="iinfo">${infoHTML(info)}</div>
+      </div>
+      <div class="card st ${info ? '' : 'off'}"><h3><span class="n">2</span>Come leggerla</h3>
+        <div class="seg" role="group" aria-label="Metodo">
+          <button type="button" data-mode="paste" aria-pressed="${IMP.mode === 'paste'}">Copia e incolla · precisa</button>
+          <button type="button" data-mode="web" aria-pressed="${IMP.mode === 'web'}" ${S.web ? '' : 'disabled title="Ricerca web non disponibile qui"'}>Ricerca web · automatica</button>
+        </div>
+        ${IMP.mode === 'paste' ? `<p class="small" style="margin:0">PSNProfiles non permette alle app di leggere le sue pagine da sole, quindi la copi tu dal browser: l'app usa esattamente quella guida.</p>
+          <ol class="how"><li>${search ? `<a class="link" href="${esc(search)}" target="_blank" rel="noopener">${info && info.byName ? 'Cerca la guida su PSNProfiles' : 'Apri la guida'} ${ico('ext', 15)}</a>` : 'Apri la guida'}${info && info.byName ? ' e apri quella del tuo gioco' : ' nel browser'}.</li><li>Clicca su una parte vuota della pagina, premi <b>Ctrl+A</b> e poi <b>Ctrl+C</b>.</li><li>Torna qui, clicca nel riquadro e premi <b>Ctrl+V</b>.</li></ol>
+          <textarea class="paste" id="ipaste" placeholder="Clicca qui e premi Ctrl+V" ${running || !info ? 'disabled' : ''} aria-label="Incolla qui la pagina della guida"></textarea>
+          ${P ? `<div class="found"><span class="badge ok">${ico('check', 14)} Guida letta</span><b>${esc(P.game || info.game)}</b><span class="small">${P.trophies.length} trofei</span>${cnt.map(([g, n]) => `<span class="pg">${cup(g, 16)}${n}</span>`).join('')}<span class="badge red">${P.trophies.filter(t => t.tags.includes('missabile')).length} missabili</span>${P.plain ? '<span class="small">letta dal testo: il grado dei trofei lo indica Claude</span>' : `<span class="small">${P.roadmap.length} fasi</span>`}</div>` : ''}`
+        : `<p class="small" style="margin:0">Non devi copiare niente: Claude cerca sul web la guida e le informazioni sui trofei del gioco e prepara tutto da solo. È meno precisa della guida originale: controlla i missabili importanti.</p>`}
+        ${IMP.msg ? `<div class="note err" style="margin:0">${esc(IMP.msg)}</div>` : ''}
+      </div>
+      <div class="card st ${ready ? '' : 'off'}"><h3><span class="n">3</span>Traduci e salva</h3>
+        <div id="iprog">${progHTML()}</div>
+        <div class="acts" style="justify-content:flex-start">
+          ${running ? '<button class="btn" type="button" id="istop">Ferma</button>' : `<button class="btn pri" type="button" id="igo" ${ready && S.sample && S.st ? '' : 'disabled'}>${IMP.state === 'error' ? 'Riprova' : 'Traduci e salva'}</button>`}
+          ${IMP.state === 'done' && IMP.id ? `<a class="btn" href="#g-${encodeURIComponent(IMP.id)}">Apri la guida</a>` : ''}
+        </div>
+      </div>
+    </div>`;
+}
+function progHTML() {
+  if (IMP.state === 'idle') return S.smReady && !S.sample ? '' : '<p class="small" style="margin:0">Claude ti chiederà il permesso la prima volta. Una guida lunga richiede qualche minuto.</p>';
+  const pc = IMP.total ? Math.round(IMP.done / IMP.total * 100) : 0;
+  if (IMP.state === 'done') return `<div class="found"><span class="badge ok">${ico('check', 14)} Fatto</span><span>Guida salvata tra le tue guide.</span></div>
+    <p class="small" style="margin:8px 0 0">${IMP.auto ? `Hai già il platino di questo gioco: ho segnato ${IMP.auto} trofei come ottenuti.` : IMP.plat ? 'Hai già il platino di questo gioco: le tue spunte restano come erano.' : 'Hai già dei trofei in questo gioco? Apri la guida e premi «Segna i trofei che ho già».'}</p>`;
+  return `<div class="pbar"><i style="width:${IMP.state === 'error' ? pc : Math.max(4, pc)}%"></i></div><p class="small" style="margin:8px 0 0">${esc(IMP.step)}${IMP.total ? ` · ${IMP.done} di ${IMP.total}` : ''}</p>`;
+}
+const updImp = () => { if ($('#iprog')) $('#iprog').innerHTML = progHTML(); };
+const SERR = {not_granted: 'Non hai dato il permesso di usare Claude. Riprova e consenti quando te lo chiede.', sampling_disabled: 'Claude non è disponibile per questo account.', rate_limited: 'Hai raggiunto un limite di utilizzo di Claude: riprova più tardi.', prompt_too_large: 'La guida è troppo lunga da inviare in una volta.', invalid_json: 'La risposta di Claude non era nel formato giusto: riprova.', refused: 'Claude ha rifiutato questa richiesta.', session_expired: 'Devi accedere di nuovo a Claude.', cancelled: 'Importazione fermata.', empty_completion: 'Claude non ha risposto: riprova.'};
+const errMsg = e => SERR[e && e.code] || 'Errore temporaneo di connessione: riprova.';
+const BASE = game => `Sei un esperto italiano di trofei PlayStation. Ricevi dati estratti da una guida ai trofei di PSNProfiles, in inglese, per il gioco «${game}». Scrivi in italiano naturale e con parole tue: riassumi ciò che serve per ottenere i trofei, senza tradurre frase per frase e senza copiare il testo originale. Lascia in originale i nomi di trofei, missioni, personaggi, luoghi, oggetti e le opzioni di dialogo, tra «». Niente markdown.`;
+function promptOverview(P) {
+  const nameOf = id => (P.trophies.find(t => t.id === id) || {}).name;
+  const data = {gioco: P.game, difficolta: P.difficulty, partite: P.playthroughs, ore: P.hours,
+    categorie: Object.fromEntries(Object.entries(P.cats).map(([k, ids]) => [k, ids.map(nameOf).filter(Boolean)])),
+    trofei: P.trophies.map(t => ({n: t.name, grado: t.grade, tag: t.tagsRaw})),
+    fasi: P.roadmap.map(r => ({titolo: r.title, testo: r.text.slice(0, 3500)})),
+    consigli: P.tips.slice(0, 4).map(t => ({titolo: t.title, testo: t.text.slice(0, 3000)}))};
+  if (P.text) data.testo = P.text;
+  return BASE(P.game) + `\n\nCompito: prepara la panoramica della guida.\nRispondi solo con un oggetto JSON con questa forma:\n{"intro":"2-3 frasi: difficoltà, partite necessarie e cosa rende delicato il platino","first":[{"title":"azione breve, massimo 8 parole","why":"1-2 frasi","t":["nome trofeo esatto"]}],"notes":["consiglio generale in una frase"],"roadmap":[{"title":"titolo della fase","text":"2-5 frasi; vai a capo con \\n tra un punto e l'altro","t":["nomi dei trofei di questa fase"]}]}\nRegole: in "first" da 3 a 7 cose da fare per prime, in ordine, per non perdere trofei (missabili, scelte, risorse da non sprecare, salvataggi). In "roadmap" una voce per ogni fase della guida, nello stesso ordine; se la guida non ha fasi, creane da 3 a 5. In "notes" al massimo 6 consigli. Nei campi "t" usa solo nomi presi dalla lista dei trofei. Se c'è il campo "testo", è la parte iniziale della guida copiata come testo: ricava da lì le fasi (Stage) e i consigli.\n\nDati della guida (JSON):\n` + JSON.stringify(data);
+}
+function promptBatch(P, b) {
+  const data = b.map(t => ({n: t.name, descrizione: t.desc, grado: t.grade || 'sconosciuto', tag: t.tagsRaw, guida: t.text.slice(0, 2800)}));
+  return BASE(P.game) + `\n\nCompito: per ciascuno di questi ${b.length} trofei scrivi la scheda in italiano.\nRispondi solo con un oggetto JSON:\n{"trophies":[{"n":"nome del trofeo esattamente come te lo do","desc":"descrizione ufficiale tradotta in italiano","tip":"come ottenerlo: passi concreti, massimo 70 parole","miss":"solo se tra i tag c'è MISSABLE: quando e perché si perde, massimo 35 parole; altrimenti stringa vuota","grade":"solo se il grado è sconosciuto: platinum, gold, silver o bronze secondo la lista ufficiale"}]}\nSe il testo della guida è vuoto, scrivi un consiglio breve basato sulla descrizione.\n\nTrofei (JSON):\n` + JSON.stringify(data);
+}
+function promptGrades(P) {
+  return `Per il gioco PlayStation «${P.game}», indica il grado di ciascuno di questi trofei secondo la lista ufficiale dei trofei${S.web ? ' (cerca sul web la lista dei trofei, ad esempio su PSNProfiles o PlayStationTrophies)' : ''}. I gradi sono platinum, gold, silver o bronze. Se non sei sicuro di un trofeo, omettilo invece di indovinare.\nRispondi solo con un oggetto JSON: {"trophies":[{"n":"nome esatto del trofeo","grade":"gold"}]}\n\nTrofei:\n` + JSON.stringify(P.trophies.map(t => t.name));
+}
+function promptWeb(game, url) {
+  return `Sei un esperto italiano di trofei PlayStation. Cerca sul web informazioni affidabili sui trofei del gioco «${game}» (${url ? 'guida di riferimento: ' + url : 'cerca la guida ai trofei di PSNProfiles o PowerPyx per questo gioco'}) e prepara una guida al platino in italiano, con parole tue. Lascia in originale i nomi dei trofei, delle missioni e dei personaggi. Niente markdown.\nRispondi solo con un oggetto JSON:\n{"game":"nome ufficiale del gioco","guideUrl":"link della guida ai trofei principale che hai usato","platform":"PS5, PS4…","difficulty":"x/10","playthroughs":"numero","hours":"numero","intro":"2-3 frasi","first":[{"title":"azione breve","why":"1-2 frasi","t":["nome trofeo"]}],"notes":["consiglio"],"roadmap":[{"title":"fase","text":"2-4 frasi","t":["nome trofeo"]}],"trophies":[{"n":"nome originale del trofeo","grade":"platinum|gold|silver|bronze","desc":"descrizione in italiano","tags":["missabile","storia","collezionabile","online","grind","difficolta","buggato"],"tip":"come ottenerlo, massimo 35 parole","miss":"solo per i missabili: quando si perde, massimo 25 parole"}],"sources":["url delle pagine usate"]}\nIncludi tutti i trofei della lista ufficiale. Se un dato non è affidabile lascialo vuoto invece di inventarlo.`;
+}
+async function pool(tasks, n, onDone) {
+  let i = 0, err = null;
+  const worker = async () => { while (i < tasks.length && !err) { const k = i++; try { await tasks[k](); onDone(); } catch (e) { if (!err) { err = e; IMP.ctl && IMP.ctl.abort(); } } } };
+  await Promise.all(Array.from({length: Math.min(n, tasks.length)}, worker));
+  if (err) throw err;
+}
+const sig = () => { const c = new AbortController(); const m = IMP.ctl; if (m) { if (m.signal.aborted) c.abort(); else m.signal.addEventListener('abort', () => c.abort(), {once: true}); } return c.signal; };
+async function runImport() {
+  const info0 = impInfo();
+  if (!info0 || !S.sample || !S.st || IMP.state === 'running') return;
+  const info = {...info0};
+  if (IMP.mode === 'paste' && IMP.parsed && info.byName && IMP.parsed.url) { const u = guideFromUrl(IMP.parsed.url); if (u) { info.id = u.id; info.url = IMP.parsed.url; } }
+  IMP.state = 'running'; IMP.msg = ''; IMP.done = 0; IMP.ctl = new AbortController(); IMP.id = null; IMP.stopped = false;
+  renderImport();
+  try {
+    let doc;
+    if (IMP.mode === 'paste') {
+      const P = IMP.parsed;
+      const batches = []; for (let i = 0; i < P.trophies.length; i += 6) batches.push(P.trophies.slice(i, i + 6));
+      IMP.total = batches.length + 1 + (P.plain ? 1 : 0); IMP.step = 'Claude sta leggendo la guida';
+      updImp();
+      let ov = {}; const tr = new Map(), gmap = new Map();
+      const tasks = [async () => { ov = await S.sample.json(promptOverview(P), {signal: sig()}) || {}; }];
+      if (P.plain) tasks.push(async () => { try { const v = await S.sample.json(promptGrades(P), S.web ? {signal: sig(), webSearch: true} : {signal: sig()}); for (const x of (v && Array.isArray(v.trophies) ? v.trophies : [])) if (x && x.n && GR.includes(x.grade)) gmap.set(norm(x.n), x.grade); } catch (e) { if (IMP.stopped || (e && (e.code === 'not_granted' || e.code === 'rate_limited'))) throw e; } });
+      for (const b of batches) tasks.push(async () => { const v = await S.sample.json(promptBatch(P, b), {signal: sig()}); for (const x of (v && Array.isArray(v.trophies) ? v.trophies : [])) if (x && x.n) tr.set(norm(x.n), x); });
+      await pool(tasks, 2, () => { IMP.done++; IMP.step = IMP.done < IMP.total ? 'Traduco i trofei' : 'Salvo la guida'; updImp(); });
+      const ids = new Map(P.trophies.map(t => [norm(t.name), t.id]));
+      const mapT = arr => [...new Set((Array.isArray(arr) ? arr : []).map(n => ids.get(norm(n))).filter(Boolean))];
+      doc = {game: P.game || info.game, platform: P.platform, url: info.url || P.url || '', np: NPRX.test(P.np || '') ? P.np : '', author: P.author, difficulty: P.difficulty, playthroughs: P.playthroughs, hours: P.hours, source: P.plain ? 'text' : 'paste',
+        intro: str(ov.intro, 1200),
+        first: (Array.isArray(ov.first) ? ov.first : []).slice(0, 8).map(f => ({title: str(f && f.title, 120), why: str(f && f.why, 600), t: mapT(f && f.t)})).filter(f => f.title),
+        notes: (Array.isArray(ov.notes) ? ov.notes : []).map(n => str(n, 400)).filter(Boolean).slice(0, 8),
+        roadmap: (Array.isArray(ov.roadmap) ? ov.roadmap : []).slice(0, 12).map((r, i) => ({title: str(r && r.title, 160), text: str(r && r.text, 2500), t: [...new Set([...mapT(r && r.t), ...((P.roadmap[i] && P.roadmap[i].ids) || [])])]})).filter(r => r.title),
+        trophies: P.trophies.map(t => { const x = tr.get(norm(t.name)) || {}; return {id: t.id, name: t.name, grade: t.grade || gmap.get(norm(t.name)) || (GR.includes(x.grade) ? x.grade : 'bronze'), rarity: t.rarity, tags: t.tags, desc: str(x.desc, 400) || t.desc, tip: str(x.tip, 1200), miss: t.tags.includes('missabile') ? str(x.miss, 500) : ''}; })};
+    } else {
+      IMP.total = 1; IMP.step = 'Claude sta cercando sul web';
+      updImp();
+      const v = await S.sample.json(promptWeb(info.game, info.url), {signal: sig(), webSearch: true}) || {};
+      IMP.done = 1; IMP.step = 'Salvo la guida'; updImp();
+      const list = (Array.isArray(v.trophies) ? v.trophies : []).filter(x => x && x.n).slice(0, 200);
+      if (!list.length) throw {code: 'empty_completion'};
+      const trs = list.map((x, i) => ({id: (i + 1) + '-' + slug(x.n), name: str(x.n, 120), grade: GR.includes(x.grade) ? x.grade : 'bronze', rarity: '', tags: (Array.isArray(x.tags) ? x.tags : []).map(k => String(k).toLowerCase()).filter(k => TG[k]), desc: str(x.desc, 400), tip: str(x.tip, 800), miss: str(x.miss, 400)}));
+      const ids = new Map(trs.map(t => [norm(t.name), t.id]));
+      const mapT = arr => [...new Set((Array.isArray(arr) ? arr : []).map(n => ids.get(norm(n))).filter(Boolean))];
+      doc = {game: str(v.game, 120) || info.game, platform: str(v.platform, 40), url: info.url || safeUrl(str(v.guideUrl, 300)), author: '', difficulty: str(v.difficulty, 12), playthroughs: str(String(v.playthroughs ?? ''), 12), hours: str(String(v.hours ?? ''), 12), source: 'web',
+        sources: (Array.isArray(v.sources) ? v.sources : []).map(safeUrl).filter(Boolean).slice(0, 10),
+        intro: str(v.intro, 1200), first: (Array.isArray(v.first) ? v.first : []).slice(0, 8).map(f => ({title: str(f && f.title, 120), why: str(f && f.why, 600), t: mapT(f && f.t)})).filter(f => f.title),
+        notes: (Array.isArray(v.notes) ? v.notes : []).map(n => str(n, 400)).filter(Boolean).slice(0, 8),
+        roadmap: (Array.isArray(v.roadmap) ? v.roadmap : []).slice(0, 12).map(r => ({title: str(r && r.title, 160), text: str(r && r.text, 2000), t: mapT(r && r.t)})).filter(r => r.title),
+        trophies: trs};
+    }
+    const old = S.guides.find(g => g.id === info.id);
+    doc.added = old && old.added ? old.added : today();
+    doc.updated = today();
+    if (JSON.stringify(doc).length > 230000) for (const t of doc.trophies) { t.tip = t.tip.slice(0, 400); t.desc = t.desc.slice(0, 200); }
+    await S.st.doc('guides/' + info.id).set(doc);
+    IMP.auto = 0; IMP.plat = !!platOf(doc);
+    if (IMP.plat && !Object.keys(S.prog[info.id] || {}).length) {
+      const ids = baseIds(doc);
+      if (ids.length) { S.prog[info.id] = Object.fromEntries(ids.map(i => [i, true])); await saveProg(info.id); IMP.auto = ids.length; }
+    }
+    IMP.state = 'done'; IMP.id = info.id; IMP.parsed = null; IMP.step = '';
+    toast('Guida pronta: ' + doc.game);
+  } catch (e) {
+    IMP.state = IMP.stopped ? 'idle' : 'error';
+    IMP.msg = IMP.stopped ? 'Importazione fermata.' : e && e.code === 'quota_exceeded' ? 'Spazio esaurito nel database.' : errMsg(e);
+  }
+  IMP.ctl = null;
+  if (U.view === 'importa') renderImport();
+}
+
+/* ================= account ================= */
+function renderAccCard() {
+  const p = S.profile;
+  if (!S.prReady && !S.noDb) { $('#accCard').innerHTML = '<div class="note">Carico il profilo…</div>'; return; }
+  if (!p || !p.psn) {
+    $('#accCard').innerHTML = `<div class="card pad" style="margin-bottom:16px"><div class="formrow">
+      <h3 style="font-size:20px">Collega il tuo account</h3>
+      <p class="small" style="margin:0">Chiunque apra questo link ha il suo account: i platini, le guide e i progressi che salvi li vedi solo tu.${S.st && S.st.local ? ' Restano in questo browser.' : ''}</p>
+      <p class="small" style="margin:0">Sony non permette alle app esterne di entrare nel tuo account PSN, quindi niente password: basta il tuo ID PSN. Poi puoi sincronizzare i platini dal tuo profilo pubblico su PSNProfiles.</p>
+      <label class="f">ID PSN<input type="text" id="apsn" maxlength="16" autocomplete="off" placeholder="Il tuo ID online"></label>
+      <div class="acts" style="justify-content:flex-start"><button class="btn pri" type="button" id="alink">Collega account</button></div>
+    </div></div>`;
+    return;
+  }
+  const t = totals();
+  $('#accCard').innerHTML = `<div class="card pad" style="margin-bottom:16px"><div class="profile">
+      <div style="display:grid;justify-items:center;gap:6px">${avatar(p, 88)}<button class="link" type="button" id="aav">${AVOK(p.avatar) ? 'Cambia foto' : 'Metti la tua foto'}</button><input type="file" id="afile" accept="image/png,image/jpeg,image/webp" hidden></div>
+      <div><h2>${esc(p.psn)}</h2><div class="meta" style="margin:4px 0 12px">${p.level ? `<span class="badge acc">Livello ${fmtN(p.level)}</span>` : ''}${p.updated ? `<span>Sincronizzato il ${esc(fmtDate(p.updated))}</span>` : '<span>Non ancora sincronizzato</span>'}</div>
+        <div class="sumline" style="margin:0">${GR.map(g => `<span>${cup(g, 20)}${fmtN(t[g])}</span>`).join('')}<span class="small">${t.src === 'profile' ? fmtN(t.total) + ' trofei in totale' : 'dai platini salvati'}</span></div></div>
+    </div>
+    ${S.st && S.st.local ? `<p class="small" style="margin:14px 0 0">${S.st.saves ? 'I tuoi dati sono salvati in questo browser: li vedi solo tu. Su un altro telefono o computer ricomincerai da zero.' : 'Questo browser non mi lascia salvare: quando chiudi l\'app i dati si perdono.'}</p>` : ''}
+    <div class="acts" style="margin-top:16px"><a class="btn" href="https://psnprofiles.com/${encodeURIComponent(p.psn)}" target="_blank" rel="noopener">${ico('ext', 18)}Profilo su PSNProfiles</a><button class="btn danger" type="button" id="aunlink">Scollega</button></div></div>`;
+}
+function renderAccSync() {
+  const p = S.profile;
+  if (!p || !p.psn) { $('#accSync').innerHTML = ''; return; }
+  const R = ACC.parsed;
+  const url = `https://psnprofiles.com/${encodeURIComponent(p.psn)}?completion=platinum&order=last-trophy`;
+  const plats = R ? R.games.filter(g => g.plat) : [];
+  const half = R ? R.games.filter(g => !g.plat && g.pct >= 50 && g.pct < 100).length : 0;
+  const other = R && R.psn && norm(R.psn) !== norm(p.psn);
+  const running = ACC.state === 'running';
+  $('#accSync').innerHTML = `<div class="card st"><h3>${ico('trophy', 20)}Sincronizza dal tuo profilo</h3>
+    <p class="small" style="margin:0">L'app legge il tuo profilo pubblico su PSNProfiles. Come per le guide, la pagina la copi tu: l'app non può aprirla da sola. Puoi incollare le due pagine una dopo l'altra.</p>
+    <ol class="how"><li>Apri <a class="link" href="${esc(url)}" target="_blank" rel="noopener">i tuoi platini ${ico('ext', 15)}</a> oppure <a class="link" href="${esc(halfUrl(p.psn))}" target="_blank" rel="noopener">i giochi da finire ${ico('ext', 15)}</a> (per la sezione dei giochi oltre il 50%).</li><li>Clicca su una parte vuota della pagina, premi <b>Ctrl+A</b> e poi <b>Ctrl+C</b>.</li><li>Torna qui, clicca nel riquadro e premi <b>Ctrl+V</b>.</li></ol>
+    <textarea class="paste" id="apaste" placeholder="Clicca qui e premi Ctrl+V" ${running ? 'disabled' : ''} aria-label="Incolla qui la pagina del tuo profilo"></textarea>
+    ${R ? `<div class="found"><span class="badge ok">${ico('check', 14)} Profilo letto</span><b>${esc(R.psn || p.psn)}</b>${R.level ? `<span class="small">livello ${fmtN(R.level)}</span>` : ''}<span class="small">${plats.length} platini${half ? ` · ${half} giochi oltre il 50%` : ''}</span>${R.totals ? GR.map(g => `<span class="pg">${cup(g, 16)}${fmtN(R.totals[g])}</span>`).join('') : ''}</div>
+      ${other ? `<div class="note err" style="margin:0">Questo è il profilo di ${esc(R.psn)}, non di ${esc(p.psn)}. Se importi, l'account collegato diventa ${esc(R.psn)}.</div>` : ''}` : ''}
+    ${ACC.msg ? `<div class="note ${ACC.state === 'error' ? 'err' : ''}" style="margin:0">${esc(ACC.msg)}</div>` : ''}
+    ${running ? `<div class="pbar"><i style="width:${ACC.total ? Math.round(ACC.done / ACC.total * 100) : 5}%"></i></div><p class="small" style="margin:0">Salvo i platini · ${ACC.done} di ${ACC.total}</p>` : ''}
+    <div class="acts" style="justify-content:flex-start"><button class="btn pri" type="button" id="aimp" ${R && !running ? '' : 'disabled'}>Importa nel mio account</button></div>
+  </div>`;
+}
+const halfUrl = psn => `https://psnprofiles.com/${encodeURIComponent(psn)}?completion=very-incomplete&order=percent`;
+const guideFor = (name, np) => S.guides.find(g => (np && g.np && g.np === np) || norm(g.game) === norm(name));
+function halfList() { return (S.games || []).filter(x => !x.plat && num(x.pct) >= U.gmin && num(x.pct) < 100 && !S.plats.some(p => norm(p.game) === norm(x.g))).sort((a, b) => num(b.pct) - num(a.pct) || String(a.g).localeCompare(String(b.g), 'it')); }
+function renderAccGames() {
+  const el = $('#accGames'), p = S.profile;
+  if (!el) return;
+  if (!p || !p.psn) { el.innerHTML = ''; return; }
+  const all = (S.games || []).filter(x => !x.plat && num(x.pct) >= 50 && num(x.pct) < 100);
+  const list = halfList();
+  const noCov = S.cst ? list.map(x => x.g).filter(g => !coverSrc(g)) : [];
+  const head = `<div class="ghead"><div><h3>${cup('platinum', 22)}Giochi oltre il 50%</h3><p class="small" style="margin:4px 0 0">I giochi senza platino in cui hai già almeno metà dei trofei: quelli più vicini al prossimo platino.${S.gUpd ? ` Aggiornato il ${esc(fmtDate(S.gUpd))}.` : ''}</p></div>
+    ${all.length ? `<div class="seg" role="group" aria-label="Percentuale minima">${[50, 75, 90].map(v => `<button type="button" data-gmin="${v}" aria-pressed="${U.gmin === v}">${v}%+</button>`).join('')}</div>` : ''}</div>`;
+  let body;
+  if (S.games === null && !S.noDb) body = '<p class="small" style="margin:0">Carico i tuoi giochi…</p>';
+  else if (!all.length) body = `<div class="note" style="margin:0">Qui compariranno i giochi che hai al 50% o più. Apri <a class="link" href="${esc(halfUrl(p.psn))}" target="_blank" rel="noopener">i tuoi giochi da finire ${ico('ext', 14)}</a>, premi Ctrl+A e Ctrl+C e incolla la pagina nel riquadro qui sotto.</div>`;
+  else if (!list.length) body = `<p class="small" style="margin:0">Nessun gioco sopra il ${U.gmin}%.</p>`;
+  else body = `<ul class="rows half">${list.map(x => {
+    const g = guideFor(x.g, x.np), pc = Math.min(100, num(x.pct));
+    const ic = S.cst ? `<button class="icbtn" type="button" data-cover="${esc(x.g)}" aria-label="${coverSrc(x.g) ? 'Cambia' : 'Aggiungi'} l'icona di ${esc(x.g)}">${cover(x.g, 64)}</button>` : cover(x.g, 64);
+    return `<li class="row">${ic}<div class="grow">
+      <div class="t1">${esc(x.g)} ${x.pf ? `<span class="badge">${esc(x.pf)}</span>` : ''}</div>
+      <div class="t2">${num(x.e)} di ${num(x.t)} trofei${x.d ? ' · ultimo il ' + esc(fmtDate(x.d)) : ''}</div>
+      <div class="hbar"><div class="pbar"><i style="width:${pc}%"></i></div><b>${pc}%</b></div>
+      <div class="hfoot"><span class="meta">${['gold', 'silver', 'bronze'].map(k => `<span class="pg">${cup(k, 16)}${num(x[k])}</span>`).join('')}</span>${g ? `<a class="link" href="#g-${encodeURIComponent(g.id)}">Apri la guida</a>` : `<button class="link" type="button" data-findg="${esc(x.g)}">Trova la guida</button>`}</div>
+    </div></li>`; }).join('')}</ul>
+    ${noCov.length ? `<div class="acts" style="justify-content:flex-start"><button class="btn" type="button" id="gcovall">${ico('img', 18)}Aggiungi le icone mancanti (${noCov.length})</button></div>` : ''}`;
+  el.innerHTML = `<div class="card st half-card">${head}${body}</div>`;
+}
+function renderAccount() { renderAccCard(); renderAccGames(); renderAccSync(); }
+function avDlg() {
+  const p = S.profile || {}, dlg = $('#dlg');
+  const url = 'https://psnprofiles.com/' + encodeURIComponent(p.psn || '');
+  dlg.innerHTML = `<form method="dialog" id="avf">
+    <div><h2>Foto profilo</h2><p class="small" style="margin:2px 0 0">Usa la stessa foto che hai su PSNProfiles.</p></div>
+    <div class="cvrow"><div id="avprev">${avatar(p, 120)}</div>
+      <ol class="how"><li>Apri <a class="link" href="${esc(url)}" target="_blank" rel="noopener">il tuo profilo su PSNProfiles ${ico('ext', 14)}</a>.</li><li>Fai clic con il tasto destro sulla tua foto e scegli <b>Copia immagine</b>.</li><li>Torna qui, clicca nel riquadro e premi <b>Ctrl+V</b>.</li></ol></div>
+    <textarea class="paste" id="avpaste" placeholder="Clicca qui e premi Ctrl+V, oppure trascina qui un'immagine" aria-label="Incolla qui la tua foto profilo"></textarea>
+    <div id="avmsg"></div>
+    <div class="acts"><button class="btn" type="button" id="avfile">Scegli un file</button><span class="sp"></span><button class="btn pri" type="submit">Fine</button></div>
+  </form>`;
+  if (!dlg.open) dlg.showModal();
+  $('#avf').onsubmit = e => { e.preventDefault(); dlg.close(); };
+}
+const avMsg = (m, err) => { const el = $('#avmsg'); if (el) el.innerHTML = m ? `<div class="note ${err ? 'err' : 'ok'}" style="margin:0">${esc(m)}</div>` : ''; };
+async function saveAvatar(file) {
+  if (!S.st) { toast('Non riesco a salvare adesso.'); return; }
+  if (!file || !/^image\//.test(file.type || '')) { avMsg('Questo non è un\'immagine. Fai clic con il tasto destro sulla foto e scegli «Copia immagine».', true); return; }
+  try {
+    const d = await resizeImage(file);
+    if (!AVRX.test(d) || d.length > 120000) throw 0;
+    await S.st.doc('profile/me').set({...(S.profile || {}), avatar: d});
+    const pv = $('#avprev'); if (pv) pv.innerHTML = avatar({avatar: d}, 120);
+    avMsg('Foto aggiornata.');
+    toast('Foto aggiornata');
+  } catch (x) { avMsg('Non riesco a usare questa immagine.', true); }
+}
+async function resizeImage(file) {
+  const url = URL.createObjectURL(file);
+  try {
+    const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = url; });
+    const c = document.createElement('canvas'); c.width = c.height = 192;
+    const s = Math.min(img.naturalWidth, img.naturalHeight);
+    c.getContext('2d').drawImage(img, (img.naturalWidth - s) / 2, (img.naturalHeight - s) / 2, s, s, 0, 0, 192, 192);
+    return c.toDataURL('image/jpeg', .85);
+  } finally { URL.revokeObjectURL(url); }
+}
+async function importProfile() {
+  const R = ACC.parsed, p = S.profile;
+  if (!R || !S.st || ACC.state === 'running') return;
+  const plats = R.games.filter(g => g.plat);
+  ACC.state = 'running'; ACC.msg = ''; ACC.done = 0; ACC.total = plats.length; renderAccSync();
+  try {
+    const prof = {...(p || {}), psn: R.psn || p.psn, updated: today()};
+    if (R.level) prof.level = R.level;
+    if (R.totals) prof.totals = R.totals;
+    await S.st.doc('profile/me').set(prof);
+    let added = 0;
+    for (const g of plats) {
+      const cur = S.plats.find(x => x.id === slug(g.game + '-' + (g.platform || 'ps'))) || S.plats.find(x => norm(x.game) === norm(g.game) && (!x.platform || !g.platform || norm(x.platform) === norm(g.platform) || g.platform.includes(x.platform)));
+      const id = cur ? cur.id : slug(g.game + '-' + (g.platform || 'ps'));
+      const data = {...(cur || {}), game: g.game, platform: g.platform, date: g.date || (cur && cur.date) || '', gold: g.gold, silver: g.silver, bronze: g.bronze, total: g.total, source: 'psnprofiles'};
+      if (NPRX.test(g.np || '')) data.np = g.np;
+      delete data.id;
+      const same = cur && ['game', 'platform', 'date', 'gold', 'silver', 'bronze', 'total', 'np'].every(k => String(cur[k] ?? '') === String(data[k] ?? ''));
+      if (!same) { await S.st.doc('platinums/' + id).set(data); if (!cur) added++; }
+      ACC.done++;
+      if (ACC.done % 5 === 0 || ACC.done === ACC.total) renderAccSync();
+    }
+    const fresh = R.games.filter(g => g.game && g.total).map(g => ({g: String(g.game).slice(0, 120), pf: String(g.platform || '').slice(0, 30), e: num(g.earned), t: num(g.total), pct: Math.min(100, num(g.pct)), gold: num(g.gold), silver: num(g.silver), bronze: num(g.bronze), plat: !!g.plat, np: NPRX.test(g.np || '') ? g.np : '', d: /^\d{4}-\d{2}-\d{2}$/.test(g.date || '') ? g.date : ''}));
+    if (fresh.length) {
+      const map = new Map((S.games || []).map(x => [norm(x.g) + '|' + norm(x.pf), x]));
+      for (const x of fresh) map.set(norm(x.g) + '|' + norm(x.pf), x);
+      await S.st.doc('stats/games').set({updated: today(), list: [...map.values()].slice(0, 1200)});
+    }
+    ACC.state = 'idle'; ACC.parsed = null;
+    const half = fresh.filter(x => !x.plat && x.pct >= 50 && x.pct < 100).length;
+    ACC.msg = plats.length ? `Fatto: ${plats.length === 1 ? 'un platino sincronizzato' : plats.length + ' platini sincronizzati'}${added ? (added === 1 ? ', 1 nuovo' : `, ${added} nuovi`) : ''}.` : `Fatto: ${fresh.length === 1 ? 'un gioco letto' : fresh.length + ' giochi letti'}.`;
+    if (half) ACC.msg += ` ${half === 1 ? 'Un gioco è' : half + ' giochi sono'} oltre il 50%.`;
+    const want = R.totals ? num(R.totals.platinum) : 0;
+    if (plats.length && want > plats.length) ACC.msg += ` Il tuo profilo dice però ${want} platini: nella pagina che hai copiato ${want - plats.length === 1 ? 'ne manca uno' : 'ne mancano ' + (want - plats.length)}. Usa il link «I tuoi platini» qui sopra e copia di nuovo.`;
+  } catch (e) {
+    ACC.state = 'error'; ACC.msg = e && e.code === 'quota_exceeded' ? 'Spazio esaurito nel database.' : 'Non riesco a salvare adesso: riprova.';
+  }
+  renderAccount(); renderTop();
+}
+
+/* ================= routing ================= */
+const TITLES = {home: 'Home', platini: 'I miei platini', guide: 'Guide', importa: 'Importa una guida', account: 'Account PSN'};
+function render() {
+  renderTop();
+  if (U.view === 'home') renderHome();
+  else if (U.view === 'platini') renderPlat();
+  else if (U.view === 'guide') renderGuides();
+  else if (U.view === 'importa') renderImport();
+  else if (U.view === 'account') renderAccount();
+  else renderDetail();
+}
+function route() {
+  const h = decodeURIComponent(location.hash.slice(1));
+  let v = 'home', gid = null;
+  if (TITLES[h]) v = h;
+  else if (h.startsWith('g-')) { v = 'detail'; gid = h.slice(2); }
+  if (gid !== U.gid) { U.gid = gid; U.open = new Set(); U.f = 'tutti'; U.tq = ''; U.hide = false; U.dtab = 'panoramica'; }
+  U.view = v;
+  for (const s of $$('.screen')) s.hidden = s.id !== 's-' + v;
+  const nv = v === 'detail' ? 'guide' : v;
+  for (const a of $$('.snav a, .tabbar a')) a.setAttribute('aria-current', a.dataset.v === nv ? 'page' : 'false');
+  $('#ttitle').textContent = TITLES[v] || 'Guida';
+  $('#tback').hidden = v !== 'detail';
+  document.body.classList.toggle('detail-view', v === 'detail');
+  render();
+  window.scrollTo(0, 0);
+  if (v === 'detail' && U.goT) { const t = U.goT; U.goT = null; if (curGuide()) goTrophy(t); }
+}
+
+/* ================= events ================= */
+for (const a of $$('[data-i]')) a.insertAdjacentHTML('afterbegin', a.dataset.i === 'trophy' ? ico('trophy', 20) : ico(a.dataset.i, 20));
+for (const el of $$('[data-cup]')) el.innerHTML = `<svg width="${el.dataset.cup}" height="${el.dataset.cup}" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="${CUP}"/></svg>`;
+$('#tback').innerHTML = ico('back', 20);
+$('#pq').addEventListener('input', e => { U.pq = e.target.value; renderPlat(); });
+$('#psort').addEventListener('change', e => { U.sort = e.target.value; renderPlat(); });
+$('#padd').addEventListener('click', () => platForm(null));
+document.addEventListener('click', e => {
+  const t = e.target;
+  const got = t.closest('a[data-got]'); if (got) { U.goT = got.dataset.got; return; }
+  const cb = t.closest('[data-cover]'); if (cb) { coverDlg([cb.dataset.cover]); return; }
+  if (t.closest('#pcovall')) { const by = (a, b) => String(b.date || '').localeCompare(String(a.date || '')); coverDlg([...new Set([...S.plats].sort(by).map(p => p.game).filter(g => !coverSrc(g)))]); return; }
+  if (t.closest('#cfile')) { $('#cfin').click(); return; }
+  if (t.closest('#cskip')) { coverDlg(CV.list, CV.i + 1); return; }
+  if (t.closest('#cdel')) { const g = CV.list[CV.i]; confirmBox(`Rimuovere l'icona di ${g}?`, 'Rimuovi', () => removeCover(g)); return; }
+  if (t.closest('#dearn')) { earnDlg(); return; }
+  const gm = t.closest('[data-gmin]'); if (gm) { U.gmin = +gm.dataset.gmin || 50; renderAccGames(); return; }
+  const fg = t.closest('[data-findg]'); if (fg) { IMP.url = fg.dataset.findg; IMP.mode = S.web ? 'web' : 'paste'; IMP.parsed = null; IMP.msg = ''; if (IMP.state !== 'running') IMP.state = 'idle'; location.hash = 'importa'; return; }
+  if (t.closest('#gcovall')) { coverDlg(halfList().map(x => x.g).filter(g => !coverSrc(g))); return; }
+  if (t.closest('#eall')) { const g = curGuide(); if (g) { const ids = baseIds(g); markIds(g.id, ids); emsg(`Fatto: ${ids.length} trofei segnati come ottenuti.`, 'ok'); } return; }
+  const pl = t.closest('#pchips [data-plat]'); if (pl) { U.plat = pl.dataset.plat; renderPlat(); return; }
+  const ed = t.closest('#pgrid [data-edit]'); if (ed) { const p = S.plats.find(x => x.id === ed.dataset.edit); if (p) platForm(p); return; }
+  const go = t.closest('[data-go]'); if (go) { goTrophy(go.dataset.go); return; }
+  const dt = t.closest('[data-dtab]'); if (dt) { U.dtab = dt.dataset.dtab; for (const b of $$('[data-dtab]')) b.setAttribute('aria-selected', String(b === dt)); renderPanel(); return; }
+  const op = t.closest('#tlist [data-open]');
+  if (op) { const id = op.dataset.open, body = op.closest('.tr').querySelector('.trb'); const open = !U.open.has(id); open ? U.open.add(id) : U.open.delete(id); body.hidden = !open; op.setAttribute('aria-expanded', String(open)); return; }
+  const fc = t.closest('#tchips [data-f]'); if (fc) { U.f = fc.dataset.f; for (const c of $$('#tchips .chip')) c.setAttribute('aria-pressed', String(c === fc)); renderTList(); updateProg(); return; }
+  if (t.closest('#thide')) { U.hide = !U.hide; $('#thide').setAttribute('aria-pressed', String(U.hide)); renderTList(); updateProg(); return; }
+  if (t.closest('#gdel')) {
+    const g = curGuide(); if (!g) return;
+    confirmBox(`Eliminare la guida di ${g.game}? Perderai anche le spunte dei trofei.`, 'Elimina', async () => {
+      try { await S.st.doc('guides/' + g.id).delete(); try { await S.st.doc('progress/' + g.id).delete(); } catch (x) {} location.hash = 'guide'; toast('Guida eliminata'); }
+      catch (x) { toast('Non riesco a eliminarla adesso.'); }
+    });
+    return;
+  }
+  const md = t.closest('[data-mode]'); if (md && !md.disabled) { IMP.mode = md.dataset.mode; IMP.msg = ''; renderImport(); return; }
+  if (t.closest('#igo')) { runImport(); return; }
+  if (t.closest('#istop')) { IMP.stopped = true; IMP.ctl && IMP.ctl.abort(); return; }
+  if (t.closest('#alink')) {
+    const v = ($('#apsn').value || '').trim();
+    if (!/^[A-Za-z][A-Za-z0-9_-]{2,15}$/.test(v)) { toast('L\'ID PSN ha da 3 a 16 caratteri: lettere, numeri, - e _.'); return; }
+    if (!S.st) { toast('Non riesco a salvare: apri l\'app dentro Claude.'); return; }
+    S.st.doc('profile/me').set({psn: v, linked: today()}).then(() => toast('Account collegato: ' + v), () => toast('Non riesco a salvare adesso.'));
+    return;
+  }
+  if (t.closest('#aav')) { avDlg(); return; }
+  if (t.closest('#avfile')) { $('#afile').click(); return; }
+  if (t.closest('#aunlink')) {
+    confirmBox('Scollegare l\'account PSN? I platini e le guide salvati restano.', 'Scollega', async () => {
+      try { await S.st.doc('profile/me').delete(); ACC.parsed = null; ACC.msg = ''; toast('Account scollegato'); } catch (x) { toast('Non riesco adesso.'); }
+    });
+    return;
+  }
+  if (t.closest('#aimp')) { importProfile(); return; }
+});
+document.addEventListener('input', e => {
+  if (e.target.id === 'tq') { U.tq = e.target.value; renderTList(); updateProg(); }
+  if (e.target.id === 'iurl') {
+    const kind = x => !x ? 0 : x.byName ? 2 : 1;
+    const was = impInfo();
+    IMP.url = e.target.value;
+    const info = impInfo();
+    if (kind(was) !== kind(info) || (kind(info) === 1 && was.id !== info.id) || (info && was && info.id !== was.id && (IMP.state === 'done' || IMP.state === 'error'))) {
+      if (kind(info) === 2 && S.web) IMP.mode = 'web'; else if (kind(info) === 1) IMP.mode = 'paste';
+      IMP.parsed = null; IMP.msg = ''; if (IMP.state !== 'running') IMP.state = 'idle';
+      const pos = e.target.selectionStart; renderImport(); const i = $('#iurl'); i.focus(); try { i.setSelectionRange(pos, pos); } catch (x) {}
+    } else $('#iinfo').innerHTML = infoHTML(info);
+  }
+});
+document.addEventListener('change', async e => {
+  const cb = e.target.closest('#tlist input[data-t]');
+  if (cb && S.progLive && S.st) {
+    const gid = U.gid, tid = cb.dataset.t, cur = {...(S.prog[gid] || {})};
+    if (cb.checked) cur[tid] = true; else delete cur[tid];
+    S.prog[gid] = cur; updateProg(); saveProg(gid);
+    return;
+  }
+  if (e.target.id === 'cfin' && e.target.files[0]) { saveCover(e.target.files[0]); return; }
+  if (e.target.id === 'afile' && e.target.files[0]) { const f = e.target.files[0]; e.target.value = ''; saveAvatar(f); }
+});
+document.addEventListener('paste', e => {
+  const id = e.target && e.target.id;
+  if (id !== 'ipaste' && id !== 'apaste' && id !== 'cpaste' && id !== 'epaste' && id !== 'avpaste') return;
+  e.preventDefault();
+  const html = e.clipboardData.getData('text/html'), text = e.clipboardData.getData('text/plain');
+  const tryP = f => { try { return f(); } catch (x) { return null; } };
+  const pimg = () => [...(e.clipboardData.files || [])].find(x => /^image\//.test(x.type)) || [...(e.clipboardData.items || [])].filter(x => x.kind === 'file' && /^image\//.test(x.type)).map(x => x.getAsFile()).find(Boolean);
+  if (id === 'avpaste') {
+    const f = pimg();
+    if (f) saveAvatar(f);
+    else avMsg(/^(https?:\/\/|www\.)\S+$/i.test(text.trim()) ? 'Hai copiato il link dell\'immagine, non l\'immagine: fai clic con il tasto destro sulla foto e scegli «Copia immagine».' : 'Negli appunti non c\'è un\'immagine: fai clic con il tasto destro sulla foto e scegli «Copia immagine», non «Copia».', true);
+    return;
+  }
+  if (id === 'cpaste') {
+    const f = pimg();
+    if (f) saveCover(f);
+    else cvMsg(/^(https?:\/\/|www\.)\S+$/i.test(text.trim()) ? 'Hai copiato il link dell\'immagine, non l\'immagine: fai clic con il tasto destro sull\'icona e scegli «Copia immagine».' : 'Negli appunti non c\'è un\'immagine: fai clic con il tasto destro sull\'icona e scegli «Copia immagine», non «Copia».', true);
+    return;
+  }
+  if (id === 'epaste') { earnPaste(html, text); return; }
+  if (id === 'ipaste') {
+    IMP.msg = '';
+    let P = html ? tryP(() => parseGuide(html)) : null;
+    if (!(P && P.trophies.length) && text) { const Q = tryP(() => parseGuideText(text)); if (Q && Q.trophies.length) P = Q; }
+    if (P && P.trophies.length) { IMP.parsed = P; if (IMP.state !== 'running') IMP.state = 'idle'; }
+    else { IMP.parsed = null; IMP.msg = pasteHint(text, 'guide'); }
+    renderImport();
+  } else {
+    ACC.msg = ''; ACC.state = 'idle';
+    const ok = R => R && (R.games.length || R.totals);
+    let R = html ? tryP(() => parseProfile(html)) : null;
+    if (!ok(R) && text) { const Q = tryP(() => parseProfileText(text)); if (ok(Q)) R = Q; }
+    if (ok(R)) ACC.parsed = R;
+    else { ACC.parsed = null; ACC.state = 'error'; ACC.msg = pasteHint(text, 'profile'); }
+    renderAccSync();
+  }
+});
+document.addEventListener('dragover', e => { if (e.target.id === 'cpaste' || e.target.id === 'avpaste') e.preventDefault(); });
+document.addEventListener('drop', e => {
+  if (e.target.id !== 'cpaste' && e.target.id !== 'avpaste') return;
+  e.preventDefault();
+  const f = [...(e.dataTransfer.files || [])].find(x => /^image\//.test(x.type));
+  if (e.target.id === 'avpaste') { if (f) saveAvatar(f); else avMsg('Da un\'altra pagina l\'immagine non arriva trascinandola: usa il tasto destro, «Copia immagine» e Ctrl+V.', true); return; }
+  if (f) saveCover(f); else cvMsg('Da un\'altra pagina l\'immagine non arriva trascinandola: usa il tasto destro, «Copia immagine» e Ctrl+V, oppure trascina un file dal computer.', true);
+});
+window.addEventListener('hashchange', route);
+route();
+
+/* ================= splash & data ================= */
+const t0 = Date.now();
+function splashDone(force) {
+  const sp = $('#splash');
+  if (!sp || sp.dataset.gone) return;
+  if (!force && !(S.gReady && S.pReady && S.prReady)) return;
+  sp.dataset.gone = '1';
+  setTimeout(() => { sp.classList.add('out'); setTimeout(() => sp.remove(), 400); }, Math.max(0, 650 - (Date.now() - t0)));
+}
+setTimeout(() => splashDone(true), 4000);
+/* Each person has their own data. Whoever can edit this app (its owner) keeps it in a private
+   part of the database that nobody else can read; everyone else keeps it in their own browser. */
+function localStore() {
+  const KEY = 'platini-dati-v1', subs = new Set();
+  let mem = {}, avail = true;
+  try { const raw = localStorage.getItem(KEY); const v = raw ? JSON.parse(raw) : {}; mem = v && typeof v === 'object' ? v : {}; } catch (e) { avail = false; mem = {}; }
+  const meta = {fromCache: false, hasPendingWrites: false};
+  const snapDoc = p => { const v = mem[p]; return {id: p.split('/').pop(), exists: v !== undefined, data: () => v, metadata: meta}; };
+  const snapCol = c => { const pre = c + '/'; const docs = Object.keys(mem).filter(k => k.startsWith(pre) && !k.slice(pre.length).includes('/')).sort().map(snapDoc); return {docs, size: docs.length, empty: !docs.length, metadata: meta}; };
+  const notify = () => { for (const f of [...subs]) { try { f(); } catch (e) {} } };
+  const write = (p, v) => {
+    const prev = mem[p];
+    if (v === undefined) delete mem[p]; else mem[p] = JSON.parse(JSON.stringify(v));
+    if (avail) {
+      try { localStorage.setItem(KEY, JSON.stringify(mem)); }
+      catch (e) { if (prev === undefined) delete mem[p]; else mem[p] = prev; throw {code: 'quota_exceeded', message: 'Spazio del browser pieno'}; }
+    }
+    notify();
+  };
+  try { window.addEventListener('storage', e => { if (e.key !== KEY) return; try { const v = JSON.parse(e.newValue || '{}'); mem = v && typeof v === 'object' ? v : {}; } catch (x) { mem = {}; } notify(); }); } catch (e) {}
+  const listen = f => { subs.add(f); setTimeout(f, 0); return () => subs.delete(f); };
+  return {
+    local: true, get saves() { return avail; },
+    doc: p => ({id: p.split('/').pop(), path: p,
+      get: async () => snapDoc(p),
+      set: async d => write(p, d),
+      update: async d => { if (mem[p] === undefined) throw {code: 'invalid_argument', message: 'missing'}; write(p, {...mem[p], ...d}); },
+      delete: async () => write(p, undefined),
+      onSnapshot: next => listen(() => next(snapDoc(p)))}),
+    collection: p => ({path: p, get: async () => snapCol(p), onSnapshot: next => listen(() => next(snapCol(p)))})
+  };
+}
+function userStore(db, uid) {
+  const base = 'data/users/' + uid;
+  const map = p => p === 'profile/me' ? base + '/profile' : p === 'stats/games' ? base + '/games' : base + '/lists/' + p;
+  return {local: false, saves: true, doc: p => db.doc(map(p)), collection: p => db.collection(map(p))};
+}
+function renderFoot() {
+  const el = $('.sfoot');
+  if (!el) return;
+  el.textContent = !S.st ? '' : !S.st.local ? 'I tuoi dati sono privati: li vedi solo tu.' : S.st.saves ? 'I tuoi dati restano in questo browser: li vedi solo tu.' : 'Questo browser non mi lascia salvare: i dati si perdono quando chiudi.';
+}
+(async () => {
+  S.inClaude = typeof claude !== 'undefined' && !!(claude && claude.use);
+  const use = async n => { try { return S.inClaude ? await claude.use(n) : null; } catch (e) { return null; } };
+  const [db, user] = await Promise.all([use('db'), use('user')]);
+  let uid = null, edit = false;
+  if (db && user) {
+    try { uid = await user.id(); } catch (e) { uid = null; }
+    try { edit = (await user.canEdit()) === true; } catch (e) { edit = false; }
+  }
+  const local = localStore();
+  S.st = db && edit && uid ? userStore(db, uid) : local;
+  S.cst = db && edit ? db : local;
+  renderFoot();
+  const timer = S.st.local ? null : setTimeout(() => { S.slow = true; render(); }, 10000);
+  const fresh = m => { if (!m.fromCache) { clearTimeout(timer); S.slow = false; } };
+  const soft = () => { if (U.view === 'home' || U.view === 'guide' || U.view === 'platini') render(); else renderTop(); };
+  const st = S.st;
+  st.collection('guides').onSnapshot(s => {
+    S.guides = s.docs.map(d => ({...d.data(), id: d.id})); S.gReady = true; fresh(s.metadata);
+    if (U.view === 'detail') renderDetail(); else if (U.view !== 'importa' && U.view !== 'account') render();
+    splashDone();
+  }, () => { S.gReady = true; render(); splashDone(); });
+  st.collection('platinums').onSnapshot(s => {
+    S.plats = s.docs.map(d => ({...d.data(), id: d.id})); S.pReady = true; fresh(s.metadata);
+    soft(); if (U.view === 'account' && ACC.state !== 'running') renderAccCard();
+    if (U.view === 'detail') renderDetail();
+    splashDone();
+  }, () => { S.pReady = true; render(); splashDone(); });
+  st.doc('profile/me').onSnapshot(s => {
+    S.profile = s.exists ? s.data() : null; S.prReady = true;
+    renderTop();
+    if (U.view === 'account') { renderAccCard(); if (ACC.state !== 'running') renderAccSync(); }
+    else if (U.view === 'home') renderHome();
+    splashDone();
+  }, () => { S.prReady = true; render(); splashDone(); });
+  st.collection('progress').onSnapshot(s => {
+    for (const d of s.docs) if (!W[d.id]) { const v = d.data(); S.prog[d.id] = v && v.done && typeof v.done === 'object' ? {...v.done} : {}; if (v && v.at) Object.defineProperty(S.prog[d.id], '__at', {value: String(v.at), enumerable: false}); }
+    for (const id of Object.keys(S.prog)) if (!W[id] && !s.docs.some(d => d.id === id)) delete S.prog[id];
+    if (!s.metadata.fromCache) S.progLive = true;
+    if (U.view === 'detail') updateProg(); else if (U.view === 'home' || U.view === 'guide') render();
+  }, () => { S.progLive = false; updateProg(); });
+  /* Game icons: one shared set that only the owner adds to, plus each visitor's own in their browser. */
+  let covShared = {}, covOwn = {};
+  const covAll = () => {
+    S.covers = {...covShared, ...covOwn};
+    if (U.view === 'detail') refreshCovers(); else if (U.view === 'home' || U.view === 'guide' || U.view === 'platini') render(); else if (U.view === 'account') renderAccGames();
+    if ($('#dlg').open && $('#cprev') && CV.list[CV.i]) $('#cprev').innerHTML = cover(CV.list[CV.i]);
+  };
+  if (!S.inClaude) { covShared = Object.fromEntries(SITE_COVERS.map(k => [k, {file: 'covers/' + k + '.webp'}])); covAll(); }
+  if (db) db.collection('covers').onSnapshot(s => { covShared = Object.fromEntries(s.docs.map(d => [d.id, d.data() || {}])); covAll(); }, () => {});
+  if (S.cst === local) local.collection('covers').onSnapshot(s => { covOwn = Object.fromEntries(s.docs.map(d => [d.id, d.data() || {}])); covAll(); });
+  st.doc('stats/games').onSnapshot(s => {
+    const v = s.exists ? s.data() : null;
+    S.games = v && Array.isArray(v.list) ? v.list.filter(x => x && typeof x.g === 'string') : [];
+    S.gUpd = v && /^\d{4}-\d{2}-\d{2}$/.test(v.updated || '') ? v.updated : '';
+    if (U.view === 'account') renderAccGames();
+  }, () => { S.games = []; if (U.view === 'account') renderAccGames(); });
+  if (edit) use('assets').then(a => { S.assets = a || null; });
+  try {
+    const sm = await use('sample');
+    if (sm) { S.sample = sm; const lim = await sm.limits().catch(() => null); S.web = !!(lim && lim.webSearch); }
+  } catch (e) { S.sample = null; }
+  S.smReady = true;
+  if (U.view === 'importa' && IMP.state !== 'running') renderImport();
+})();
+}
+</script>
+</body>
+</html>
